@@ -1,3 +1,4 @@
+
 import streamlit as st
 import yfinance as yf
 import pandas as pd
@@ -579,11 +580,7 @@ Filter by category or jump to a random drill. Write your answer first, then reve
             # Category A – Black Swan & Tail Gaps
             {"id": "A1", "cat": "Black Swan", "keywords": ["measure", "net", "gross", "beta", "reduce", "hedge", "futures", "etf", "order", "liquidity", "pre-committed"],
              "q": "Markets gap down 8% at the open on a geopolitical shock. Your equity long/short book is +35% net. What are your first three actions in the first 30 minutes, and why that order?",
-             "ans": "1. Immediately measure current net, gross, beta and liquidity.
-2. Reduce net exposure toward target (or neutral) via index futures / liquid ETFs — fastest way to cut systemic risk.
-3. Only then review single-name stops.
-
-Order matters: systemic beta risk kills faster than single-name risk in a gap. Pre-committed playbook beats improvisation."},
+             "ans": "1. Immediately measure current net, gross, beta and liquidity.\n2. Reduce net exposure toward target (or neutral) via index futures / liquid ETFs — fastest way to cut systemic risk.\n3. Only then review single-name stops.\n\nOrder matters: systemic beta risk kills faster than single-name risk in a gap. Pre-committed playbook beats improvisation."},
             {"id": "A3", "cat": "Black Swan", "keywords": ["cut", "scale", "vol", "risk", "stationarity", "budget", "leverage"],
              "q": "The S&P falls 12% in two sessions. Your quant equity book has a historically stable Sharpe of 1.4. Realised vol has tripled. Do you cut risk, hold, or add? Justify with numbers.",
              "ans": "Cut risk. A historically stable Sharpe assumes stationarity. When realised vol triples, position sizes calibrated to old vol now embed triple the risk. Scale positions so risk contribution returns to budget. Adding into a regime shift without evidence the edge still exists is usually leverage in disguise."},
@@ -612,9 +609,7 @@ Order matters: systemic beta risk kills faster than single-name risk in a gap. P
              "ans": "Multi-day, low-participation execution with strict limits. Accept that exit will take time and will have cost. Do not try to 'get it done today' unless survival requires it."},
             {"id": "B18", "cat": "Liquidity", "keywords": ["prime broker", "haircut", "rehypothecation", "sweep", "counterparty", "treasury"],
              "q": "Rumors swirl that one of your two prime brokers is facing severe liquidity stress and counterparties are pulling credit lines. Your excess cash and unencumbered Treasuries sit there. Action plan in the next 2 hours.",
-             "ans": "1. Immediately instruct sweeps/wires of all unencumbered free cash and excess collateral to your custodian or secondary PB.
-2. Novate or close derivative/CFD positions held at the stressed PB.
-3. Verify settlement queues so trades do not fail mid-transfer. Counterparty survival precedes P&L optimization."},
+             "ans": "1. Immediately instruct sweeps/wires of all unencumbered free cash and excess collateral to your custodian or secondary PB.\n2. Novate or close derivative/CFD positions held at the stressed PB.\n3. Verify settlement queues so trades do not fail mid-transfer. Counterparty survival precedes P&L optimization."},
             {"id": "B20", "cat": "Liquidity", "keywords": ["borrow", "recall", "squeeze", "cover", "partial", "cost"],
              "q": "Your prime broker issues an immediate stock-borrow recall on 60% of a crowded short position that is already rallying 14% intraday. How do you execute the buy-in?",
              "ans": "Confirm the exact recall deadline and check secondary PBs for alternative locate immediately. If no locate exists, begin disciplined VWAP/participation-capped covering right away—waiting until forced buy-in near the close guarantees maximum squeeze slippage."},
@@ -622,11 +617,7 @@ Order matters: systemic beta risk kills faster than single-name risk in a gap. P
             # Category C – Leverage & Margin
             {"id": "C21", "cat": "Leverage", "keywords": ["confirm", "liquidity", "reduce", "communicate", "early", "margin"],
              "q": "You receive a margin call that requires $18m in cash or securities by close of business. You have $11m free cash. Sequence of actions.",
-             "ans": "1. Confirm exact requirement and deadline with the broker.
-2. Identify fastest sources of liquidity (unencumbered collateral, liquid longs that can be sold).
-3. Reduce risk in parallel to lower future margin.
-4. Communicate early — silence is read as distress.
-Never wait until the last hour."},
+             "ans": "1. Confirm exact requirement and deadline with the broker.\n2. Identify fastest sources of liquidity (unencumbered collateral, liquid longs that can be sold).\n3. Reduce risk in parallel to lower future margin.\n4. Communicate early — silence is read as distress.\nNever wait until the last hour."},
             {"id": "C24", "cat": "Leverage", "keywords": ["respect", "stop", "pre-committed", "emotion", "re-enter"],
              "q": "You are approaching a hard stop-loss on a leveraged macro position. The thesis still looks intact but price action is violent. Do you respect the stop? Why?",
              "ans": "Yes — respect the stop. Pre-committed risk limits exist precisely for moments when emotion and narrative are strongest. The thesis can be re-entered later at lower size if the opportunity remains. Violating a hard stop once makes every future stop negotiable."},
@@ -665,9 +656,7 @@ Never wait until the last hour."},
             # Category F – Macro, Commodities & FX Dislocations
             {"id": "F51", "cat": "Macro & Commodities", "keywords": ["silver", "gold", "margin", "exchange", "volatility", "reduce", "spread"],
              "q": "Silver (XAGUSD) surges 14% in 48 hours and futures exchanges hike initial margin requirements by 35% after the close. You are running a leveraged precious-metals relative-value book. Immediate actions?",
-             "ans": "1. Calculate the exact cash needed for the exchange margin hike before tomorrow's settlement.
-2. Trim leveraged XAGUSD/XAUUSD notional immediately—exchange margin hikes during parabolic spikes historically trigger forced liquidations and violent mean reversion.
-3. Verify cross-margin offsets between gold and silver."},
+             "ans": "1. Calculate the exact cash needed for the exchange margin hike before tomorrow's settlement.\n2. Trim leveraged XAGUSD/XAUUSD notional immediately—exchange margin hikes during parabolic spikes historically trigger forced liquidations and violent mean reversion.\n3. Verify cross-margin offsets between gold and silver."},
             {"id": "F53", "cat": "Macro & Commodities", "keywords": ["intervention", "central bank", "slippage", "gap", "stop", "usd"],
              "q": "A major central bank intervenes unannounced in FX markets, moving your currency pair 380 pips in 90 seconds and blowing right past your resting stop order. What is your protocol?",
              "ans": "Do not freeze watching the unexecuted stop. Assess actual filled exposure immediately, check spread width before hitting market orders, hedge via liquid futures/options if spot spreads are 10x normal, and scale down to survive the second intervention wave."},
@@ -695,9 +684,7 @@ Never wait until the last hour."},
              "ans": "Suspect either a structural liquidity provider withdrawal, a rival predatory algo exploiting your order signature, or a silent data/feed latency drift. Throttle position size to 20% (or pause live execution), audit tick timestamps and fill slippage, and randomize execution intervals."},
             {"id": "H74", "cat": "Quant & Execution", "keywords": ["fat finger", "kill switch", "reconcile", "flatten", "limit"],
              "q": "A bug in your execution script sends 10x intended lot size in EURUSD during the Asian-London crossover. What is the exact 60-second response?",
-             "ans": "1. Trigger the master kill-switch to halt all automated order routing.
-2. Flatten the excess 9x unintended exposure immediately at market—never 'wait for a bounce' on an operational error.
-3. Reconcile net position across broker and internal ledger before investigating code."},
+             "ans": "1. Trigger the master kill-switch to halt all automated order routing.\n2. Flatten the excess 9x unintended exposure immediately at market—never 'wait for a bounce' on an operational error.\n3. Reconcile net position across broker and internal ledger before investigating code."},
             {"id": "H77", "cat": "Quant & Execution", "keywords": ["regime", "overfit", "out-of-sample", "drawdown", "decommission"],
              "q": "A momentum factor model that performed brilliantly for 3 years loses 11% in 3 weeks as market leadership violently rotates. How do you distinguish normal factor drawdown from permanent alpha decay?",
              "ans": "Compare current factor drawdown and cross-sectional dispersion against historical out-of-sample stress distributions. Scale risk down via volatility targeting while running shadow-book diagnostics; only decommission if structural market mechanics (e.g., fee changes, regulation) permanently broke the edge."},
@@ -711,10 +698,7 @@ Never wait until the last hour."},
              "ans": "Conduct a rigorous post-mortem: separate genuine risk skill from lucky positioning. Monetize appreciated tail hedges systematically, but keep a permanent baseline tail-risk budget—dropping hedges right after a crisis leaves you naked for the aftershocks."},
             {"id": "J100", "cat": "Post-Crisis", "keywords": ["transparent", "letter", "counterpart", "after-action", "culture", "consistency"],
              "q": "Post-crisis: the fund has survived with capital intact but reputation is bruised. 90-day plan for restoring confidence with investors, counterparties and the team.",
-             "ans": "1. Investors: transparent letter + calls explaining what happened, what was done, and what has changed in process/limits.
-2. Counterparties: proactive updates on liquidity and risk; strengthen key relationships.
-3. Team: after-action review focused on learning (not blame), recognition of disciplined behaviour, and reset of risk culture.
-Consistency over the next 90 days matters more than any single presentation."},
+             "ans": "1. Investors: transparent letter + calls explaining what happened, what was done, and what has changed in process/limits.\n2. Counterparties: proactive updates on liquidity and risk; strengthen key relationships.\n3. Team: after-action review focused on learning (not blame), recognition of disciplined behaviour, and reset of risk culture.\nConsistency over the next 90 days matters more than any single presentation."},
         ]
 
         def score_answer(user_text, keywords):
