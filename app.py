@@ -709,31 +709,136 @@ with tabs[5]:
 # -------------------- LESSONS --------------------
 with tabs[6]:
     st.header("📚 Hedge Fund Knowledge Base")
+    st.caption("Core principles adapted from OpenStax *Principles of Finance* (CC BY-NC-SA 4.0) + practical hedge-fund application")
+
     with st.expander("What this terminal simulates", expanded=True):
         st.markdown("""
 This is a **multi-strategy hedge fund style simulator**:
-- **Spot / Physical book** → Real ownership of stocks & crypto (full capital)
-- **CFD book** → Leveraged long & short, margin-based
+- **Spot / Physical book** → Real ownership of stocks & crypto (full capital outlay)
+- **CFD book** → Leveraged long & short, margin-based synthetic exposure
 - Different overnight financing rates for Long vs Short CFDs
-- Automatic margin call protection
+- Automatic margin-call position reduction
 - Full trade & financing history
 - **Crisis Manager Hard Mode** for decision training under pressure
         """)
-    with st.expander("Long vs Short CFD Financing"):
-        st.markdown(f"""
-**Current rates:**
-- Long CFD: **{settings['cfd_long_rate']*100:.2f}%** (you pay)
-- Short CFD: **{settings['cfd_short_rate']*100:.2f}%** ({'you pay' if settings['cfd_short_rate']>0 else 'you receive credit'})
 
-Longs almost always cost money to hold. Shorts often earn a small credit.
-        """)
-    with st.expander("Core Risk Rules"):
+    with st.expander("1. What is Finance? (Risk–Return Trade-off)", expanded=False):
         st.markdown("""
-- Risk only **0.5–2%** of equity per trade
-- Keep meaningful free cash buffer
-- Watch financing drag on leveraged positions
-- Diversify across uncorrelated ideas
-- Position size is your primary protection against tail risk
+**Finance** is the study of the management, movement, and raising of money. At its core it is about understanding the uses and sources of cash and the fundamental **risk–reward trade-off**.
+
+There are three primary areas:
+1. **Business Finance** – how managers maximize firm value (working capital, capital budgeting, capital structure)
+2. **Investments** – creating and growing wealth through securities and portfolios
+3. **Financial Markets & Institutions** – the system that channels capital
+
+**Key insight:** Higher expected return almost always requires accepting higher risk. Investors are generally *risk-averse* — they demand extra expected return (a risk premium) to take on additional uncertainty.
+
+*Source: OpenStax Principles of Finance, Chapter 1 (CC BY-NC-SA 4.0)*
+        """)
+
+    with st.expander("2. Time Value of Money (TVM)"):
+        st.markdown("""
+A dollar today is worth more than a dollar in the future because:
+- You can invest it and earn a return
+- Inflation erodes purchasing power
+- There is always some risk of not receiving the future payment
+
+Core tools you will use constantly:
+- **Future Value (FV)** – what a sum grows to
+- **Present Value (PV)** – what a future sum is worth today
+- **Annuities** – series of equal payments
+- **NPV & IRR** – deciding whether projects/trades add value
+
+In this simulator the Position Sizer and equity curve both rest on TVM thinking: capital at risk today must be justified by expected future gains.
+
+*Source: OpenStax Principles of Finance, Chapters 7–9 (CC BY-NC-SA 4.0)*
+        """)
+
+    with st.expander("3. Diversification, Systematic vs Unsystematic Risk"):
+        st.markdown("""
+**Unsystematic (firm-specific) risk** can be reduced by diversification.  
+**Systematic (market) risk** cannot be diversified away — it is the risk of the market itself.
+
+- Holding 20–30 well-chosen, imperfectly correlated positions dramatically lowers portfolio volatility.
+- After that point, additional stocks mainly reduce residual firm-specific risk; market risk remains.
+- This is why hedge funds care about **correlation**, **beta**, and **factor exposures**, not just the number of positions.
+
+In the Crisis Manager game you experience what happens when correlations suddenly go to 1 (everything falls together).
+
+*Source: OpenStax Principles of Finance, Chapter 15 (CC BY-NC-SA 4.0)*
+        """)
+
+    with st.expander("4. CAPM, Beta & Required Return"):
+        st.markdown(r"""
+The **Capital Asset Pricing Model (CAPM)** gives the required return for a security:
+
+$$
+R_e = R_f + \beta \times (R_m - R_f)
+$$
+
+- $R_f$ = risk-free rate  
+- $\beta$ = sensitivity to market moves (systematic risk)  
+- $(R_m - R_f)$ = market risk premium  
+
+**Interpretation of beta:**
+- β = 1 → moves with the market  
+- β > 1 → amplifies market moves (higher risk & required return)  
+- β < 1 → dampens market moves  
+
+Professional managers use beta (and multifactor models) to decide how much risk they are actually taking and whether they are being paid for it (Sharpe, Treynor, information ratio).
+
+*Source: OpenStax Principles of Finance, Chapter 15 (CC BY-NC-SA 4.0)*
+        """)
+
+    with st.expander("5. Leverage, Capital Structure & Financing Costs"):
+        st.markdown(f"""
+**Leverage** magnifies both gains and losses. In this terminal:
+
+- **Spot** positions use 100% capital (no leverage).
+- **CFD** positions use margin = Notional / Leverage.
+
+**Financing reality (asymmetric):**
+- Long CFDs almost always **pay** financing (you are effectively borrowing).
+- Short CFDs often **receive** a credit (or pay much less).
+
+Current simulator rates:
+- Long CFD: **{settings['cfd_long_rate']*100:.2f}%** annualized  
+- Short CFD: **{settings['cfd_short_rate']*100:.2f}%** annualized  
+
+This mirrors real-world swap/financing curves. Holding high-leverage long positions for long periods quietly erodes returns through financing drag — exactly what the Financing History tab shows.
+
+*Source: OpenStax Principles of Finance, Chapters 17 & 20 + practical CFD market structure*
+        """)
+
+    with st.expander("6. Risk Management Principles for Funds"):
+        st.markdown("""
+From corporate risk management and hedge-fund practice:
+
+1. **Position sizing is the primary risk control** — risk only 0.5–2% of equity per idea.
+2. **Free cash / margin buffer** is oxygen. Margin calls force selling at the worst time.
+3. **Know your liquidity** — size for the exit, not just the entry.
+4. **Correlations change in crises** — diversification can fail exactly when you need it.
+5. **Process over outcome** — good decisions can lose money; bad decisions can get lucky. Evaluate the quality of the decision.
+6. **Financing and carry matter** — especially with leverage.
+
+These principles are deliberately trained in the **Crisis Manager Hard Mode** game.
+
+*Sources: OpenStax Principles of Finance (Ch. 15, 16, 20) + standard hedge-fund risk practice*
+        """)
+
+    with st.expander("7. Attribution & License"):
+        st.markdown("""
+Educational content in this tab is adapted from:
+
+**OpenStax Principles of Finance**  
+Senior Contributing Authors: Julie Dahlquist (Texas Christian University) & Rainford Knight (Florida Atlantic University)  
+© Rice University, OpenStax  
+
+Licensed under **Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)**.  
+
+Original textbook: [https://openstax.org/details/books/principles-finance](https://openstax.org/details/books/principles-finance)
+
+This simulator is an independent educational tool and is **not** affiliated with or endorsed by OpenStax or Rice University.
         """)
 
 # -------------------- SETTINGS & EXPORT --------------------
