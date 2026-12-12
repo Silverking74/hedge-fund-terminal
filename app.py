@@ -1,4 +1,3 @@
-
 import streamlit as st
 import yfinance as yf
 import pandas as pd
@@ -1401,8 +1400,60 @@ This simulator is an independent educational project and is **not** affiliated w
 
 # -------------------- QUANT & RISK LAB (ADDED) --------------------
 with tabs[7]:
-    from scipy.optimize import minimize
-    from scipy.stats import norm
+    def _norm_cdf(x):
+        x_arr = np.asarray(x, dtype=float)
+        # Abramowitz & Stegun approximation for normal CDF
+        sign = np.where(x_arr < 0, -1.0, 1.0)
+        z = np.abs(x_arr) / np.sqrt(2.0)
+        t = 1.0 / (1.0 + 0.3275911 * z)
+        a1, a2, a3, a4, a5 = 0.254829592, -0.284496736, 1.421413741, -1.453152027, 1.061405429
+        erf_approx = sign * (1.0 - (((((a5 * t + a4) * t) + a3) * t + a2) * t + a1) * t * np.exp(-z * z))
+        res = 0.5 * (1.0 + erf_approx)
+        return float(res) if np.ndim(x) == 0 else res
+
+    def _norm_pdf(x):
+        x_arr = np.asarray(x, dtype=float)
+        res = np.exp(-0.5 * x_arr * x_arr) / np.sqrt(2.0 * np.pi)
+        return float(res) if np.ndim(x) == 0 else res
+
+    def _norm_ppf(p):
+        # Acklam's rational approximation for inverse normal CDF
+        a = [-3.969683028665376e+01,  2.209460984245205e+02, -2.759285104469687e+02,
+              1.383577518672690e+02, -3.066479806614716e+01,  2.506628277459239e+00]
+        b = [-5.447609879822406e+01,  1.615858368580409e+02, -1.556989798598866e+02,
+              6.680131188771972e+01, -1.328068155288572e+01]
+        c = [-7.784894002430293e-03, -3.223964580411365e-01, -2.400758277161838e+00,
+             -2.549732539343734e+00,  4.374664141464968e+00,  2.938163982698783e+00]
+        d = [ 7.784695709041462e-03,  3.224671290700398e-01,  2.445134137142996e+00,
+              3.754408661907416e+00]
+        plow, phigh = 0.02425, 1.0 - 0.02425
+        if p < plow:
+            q = np.sqrt(-2.0 * np.log(p))
+            return (((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5]) / ((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1.0)
+        if p > phigh:
+            q = np.sqrt(-2.0 * np.log(1.0 - p))
+            return -(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5]) / ((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1.0)
+        q = p - 0.5
+        r = q * q
+        return (((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q / (((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1.0)
+
+    def _simplex_optimize(obj_fn, n_assets, max_w=0.5, min_w=0.0, steps=1800, seed=42):
+        rng = np.random.default_rng(seed)
+        best_w = np.full(n_assets, 1.0 / n_assets)
+        best_w = np.clip(best_w, min_w, max_w)
+        best_w /= np.sum(best_w)
+        best_val = obj_fn(best_w)
+        for _ in range(steps):
+            cand = rng.dirichlet(np.ones(n_assets))
+            cand = np.clip(cand, min_w, max_w)
+            s = np.sum(cand)
+            if s > 0:
+                cand /= s
+            val = obj_fn(cand)
+            if val < best_val:
+                best_val = val
+                best_w = cand
+        return best_w
 
     st.header("🧠 Quant & Portfolio Intelligence Lab")
     st.caption("VaR / CVaR • Stress Testing • Efficient Frontier & Risk Parity • Brinson Attribution • Macro Regime & DCF • Options Greeks")
@@ -1468,7 +1519,7 @@ with tabs[7]:
             alpha = 1.0 - r_conf
             h_var = -np.percentile(prets, alpha * 100) * np.sqrt(r_hor)
             h_cvar = -prets[prets <= -np.percentile(prets, alpha * 100)].mean() * np.sqrt(r_hor)
-            z_sc = norm.ppf(r_conf)
+            z_sc = _norm_ppf(r_conf)
             p_var = (z_sc * prets.std() - prets.mean()) * np.sqrt(r_hor)
 
             np.random.seed(42)
@@ -1507,12 +1558,12 @@ with tabs[7]:
             bnds = tuple((0.0, 0.5) for _ in range(n))
             cons = ({"type": "eq", "fun": lambda w: np.sum(w) - 1.0},)
             w0 = np.array([1.0 / n] * n)
-            res_s = minimize(lambda w: -(np.dot(w, mu) - 0.0425) / max(np.sqrt(w @ cov @ w), 1e-8), w0, method="SLSQP", bounds=bnds, constraints=cons)
-            res_rp = minimize(lambda w: np.sum((w * (cov @ w) / max(np.sqrt(w @ cov @ w), 1e-8) - np.sqrt(w @ cov @ w) / n) ** 2), w0, method="SLSQP", bounds=tuple((0.01, 0.5) for _ in range(n)), constraints=cons)
+            w_sharpe = _simplex_optimize(lambda w: -(np.dot(w, mu) - 0.0425) / max(np.sqrt(w @ cov @ w), 1e-8), n, max_w=0.5, min_w=0.0, seed=42)
+            w_rp = _simplex_optimize(lambda w: np.sum((w * (cov @ w) / max(np.sqrt(w @ cov @ w), 1e-8) - np.sqrt(w @ cov @ w) / n) ** 2), n, max_w=0.5, min_w=0.01, seed=101)
             st.dataframe(pd.DataFrame({
                 "Asset": ovsyms,
-                "Max Sharpe %": np.round((res_s.x if res_s.success else w0) * 100, 2),
-                "Risk Parity %": np.round((res_rp.x if res_rp.success else w0) * 100, 2)
+                "Max Sharpe %": np.round(w_sharpe * 100, 2),
+                "Risk Parity %": np.round(w_rp * 100, 2)
             }), use_container_width=True, hide_index=True)
 
         st.markdown("#### Brinson Attribution")
@@ -1564,13 +1615,13 @@ with tabs[7]:
         d1 = (np.log(S_o / K_o) + (0.0425 + 0.5 * iv_o ** 2) * T_o) / (iv_o * np.sqrt(T_o))
         d2 = d1 - iv_o * np.sqrt(T_o)
         if typ_o == "CALL":
-            px_o = S_o * norm.cdf(d1) - K_o * np.exp(-0.0425 * T_o) * norm.cdf(d2)
-            dl_o = norm.cdf(d1)
+            px_o = S_o * _norm_cdf(d1) - K_o * np.exp(-0.0425 * T_o) * _norm_cdf(d2)
+            dl_o = _norm_cdf(d1)
         else:
-            px_o = K_o * np.exp(-0.0425 * T_o) * norm.cdf(-d2) - S_o * norm.cdf(-d1)
-            dl_o = norm.cdf(d1) - 1.0
-        ga_o = norm.pdf(d1) / (S_o * iv_o * np.sqrt(T_o))
-        ve_o = S_o * norm.pdf(d1) * np.sqrt(T_o) / 100.0
+            px_o = K_o * np.exp(-0.0425 * T_o) * _norm_cdf(-d2) - S_o * _norm_cdf(-d1)
+            dl_o = _norm_cdf(d1) - 1.0
+        ga_o = _norm_pdf(d1) / (S_o * iv_o * np.sqrt(T_o))
+        ve_o = S_o * _norm_pdf(d1) * np.sqrt(T_o) / 100.0
         o1, o2, o3, o4 = st.columns(4)
         o1.metric("Option Price", f"${px_o:.2f}")
         o2.metric("Delta (x100)", f"{dl_o * qty_o * 100:+.1f}")
@@ -1587,38 +1638,4 @@ with tabs[8]:
     st.markdown("### CFD Financing Rates (Annualized)")
     c1, c2 = st.columns(2)
     with c1:
-        settings["cfd_long_rate"] = st.number_input("Long CFD Rate (%)", value=float(settings.get("cfd_long_rate", 0.085)*100), step=0.25) / 100
-    with c2:
-        settings["cfd_short_rate"] = st.number_input("Short CFD Rate (%)", value=float(settings.get("cfd_short_rate", -0.015)*100), step=0.25) / 100
-
-    if st.button("💾 Save Settings", type="primary"):
-        state["settings"] = settings
-        save_state(state)
-        st.success("Settings saved")
-
-    st.markdown("---")
-    st.subheader("Export Data")
-    col_a, col_b, col_c = st.columns(3)
-    with col_a:
-        if state["trade_history"]:
-            st.download_button("📥 Trade Journal", pd.DataFrame(state["trade_history"]).to_csv(index=False),
-                               "trade_journal.csv", "text/csv", use_container_width=True)
-    with col_b:
-        if state.get("financing_history"):
-            st.download_button("📥 Financing Log", pd.DataFrame(state["financing_history"]).to_csv(index=False),
-                               "financing_history.csv", "text/csv", use_container_width=True)
-    with col_c:
-        summary = {
-            "Starting Capital": STARTING_CAPITAL,
-            "Current Equity": current_equity,
-            "Total Return %": round(pnl_pct, 2),
-            "Realized P&L": state.get("realized_pnl", 0),
-            "Financing Paid": state.get("financing_paid", 0),
-            "Open Positions": len(state["positions"]),
-            "Total Trades": len(state["trade_history"])
-        }
-        st.download_button("📥 Performance Summary", pd.DataFrame([summary]).to_csv(index=False),
-                           "performance_summary.csv", "text/csv", use_container_width=True)
-
-st.markdown("---")
-st.caption("Educational multi-asset hedge fund simulator • Spot + CFD • Asymmetric financing • Margin protection • Crisis Manager Hard Mode • Not financial advice")
+        settings["cfd_long_rate"] = st.number_input("Long CFD Rate (%)", value
