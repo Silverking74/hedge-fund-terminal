@@ -28,19 +28,60 @@ def apply_theme():
     if st.session_state.theme == "dark":
         st.markdown("""
         <style>
-        .stApp { background-color: #0e1117; color: #fafafa; }
-        .stMetric { background-color: #1a1d24; padding: 14px; border-radius: 10px; border: 1px solid #2d3340; }
-        section[data-testid="stSidebar"] { background-color: #161b22; }
-        .stTabs [data-baseweb="tab"] { background-color: #1a1d24; border-radius: 8px; }
-        div[data-testid="stExpander"] { background-color: #1a1d24; border-radius: 8px; }
+        .stApp {
+            background: radial-gradient(circle at top right, #1b0f2e 0%, #09070e 45%, #050408 100%);
+            color: #f3efff;
+        }
+        h1, h2, h3 {
+            color: #e9d5ff !important;
+            letter-spacing: -0.01em;
+        }
+        .stMetric {
+            background: linear-gradient(145deg, #130d21 0%, #0c0914 100%);
+            padding: 14px;
+            border-radius: 12px;
+            border: 1px solid #581c87;
+            box-shadow: 0 4px 18px rgba(126, 34, 206, 0.16);
+        }
+        div[data-testid="stMetricValue"] {
+            color: #f5d0fe !important;
+        }
+        section[data-testid="stSidebar"] {
+            background: linear-gradient(180deg, #0d0917 0%, #07050c 100%);
+            border-right: 1px solid #3b0764;
+        }
+        .stTabs [data-baseweb="tab"] {
+            background-color: #130d21;
+            border: 1px solid #3b0764;
+            border-radius: 8px;
+            color: #d8b4fe;
+        }
+        .stTabs [aria-selected="true"] {
+            background: linear-gradient(90deg, #6b21a8 0%, #4c1d95 100%) !important;
+            border-color: #eab308 !important;
+            color: #ffffff !important;
+        }
+        div[data-testid="stExpander"] {
+            background-color: #110b1d;
+            border: 1px solid #4c1d95;
+            border-radius: 10px;
+        }
+        button[kind="primary"] {
+            background: linear-gradient(90deg, #7e22ce 0%, #581c87 100%) !important;
+            border: 1px solid #eab308 !important;
+            color: #ffffff !important;
+        }
+        button[kind="primary"]:hover {
+            box-shadow: 0 0 14px rgba(168, 85, 247, 0.55);
+        }
         </style>
         """, unsafe_allow_html=True)
     else:
         st.markdown("""
         <style>
-        .stApp { background-color: #f8f9fa; color: #212529; }
-        .stMetric { background-color: #ffffff; padding: 14px; border-radius: 10px; border: 1px solid #dee2e6; }
-        section[data-testid="stSidebar"] { background-color: #e9ecef; }
+        .stApp { background-color: #faf7ff; color: #1e1035; }
+        .stMetric { background-color: #ffffff; padding: 14px; border-radius: 12px; border: 1px solid #d8b4fe; }
+        section[data-testid="stSidebar"] { background-color: #f3e8ff; }
         </style>
         """, unsafe_allow_html=True)
 
@@ -387,6 +428,7 @@ tabs = st.tabs([
     "🧮 Position Sizer",
     "🎮 Crisis Manager",
     "📚 Lessons",
+    "🧠 Quant & Risk Lab",
     "⚙️ Settings & Export"
 ])
 
@@ -410,8 +452,8 @@ with tabs[0]:
         fig = go.Figure()
         fig.add_trace(go.Scatter(
             x=eq_df["date"], y=eq_df["equity"], mode="lines", name="Equity",
-            line=dict(color="#00d4aa", width=2.8),
-            fill="tozeroy", fillcolor="rgba(0,212,170,0.12)"
+            line=dict(color="#a855f7", width=2.8),
+            fill="tozeroy", fillcolor="rgba(168,85,247,0.16)"
         ))
         fig.add_hline(y=STARTING_CAPITAL, line_dash="dot", line_color="gray",
                       annotation_text="Starting Capital", annotation_position="bottom right")
@@ -519,67 +561,96 @@ with tabs[5]:
     if "game" not in st.session_state:
         st.session_state.game = {
             "active": False, "round": 0, "capital": 1_000_000.0,
-            "history": [], "max_rounds": 10, "peak": 1_000_000.0,
-            "stress": 0, "consecutive_losses": 0, "process_score": 0
+            "history": [], "max_rounds": 15, "peak": 1_000_000.0,
+            "stress": 0, "consecutive_losses": 0, "process_score": 0,
+            "campaign": "15-Round Full Multi-Asset Gauntlet"
         }
     game = st.session_state.game
 
     # ========== DECISION TRAINING BANK ==========
     if mode == "Decision Training Bank (Scenarios + Written Answers)":
-        st.subheader("Crisis Mindset & Decision Training Bank")
+        st.subheader("Crisis Mindset & Decision Training Bank (35 Institutional Scenarios)")
         st.markdown("""
 These scenarios are deliberately incomplete — real crises never arrive with full information.  
-Write your answer first, then reveal the professional teaching notes.
+Filter by category or jump to a random drill. Write your answer first, then reveal the professional teaching notes.
         """)
 
-        # Training scenarios (selected high-value ones from the bank)
         TRAINING = [
-            # Category A – Black Swan
+            # Category A – Black Swan & Tail Gaps
             {"id": "A1", "cat": "Black Swan", "keywords": ["measure", "net", "gross", "beta", "reduce", "hedge", "futures", "etf", "order", "liquidity", "pre-committed"],
              "q": "Markets gap down 8% at the open on a geopolitical shock. Your equity long/short book is +35% net. What are your first three actions in the first 30 minutes, and why that order?",
-             "ans": "1. Immediately measure current net, gross, beta and liquidity.\n2. Reduce net exposure toward target (or neutral) via index futures / liquid ETFs — fastest way to cut systemic risk.\n3. Only then review single-name stops.\n\nOrder matters: systemic beta risk kills faster than single-name risk in a gap. Pre-committed playbook beats improvisation."},
+             "ans": "1. Immediately measure current net, gross, beta and liquidity.
+2. Reduce net exposure toward target (or neutral) via index futures / liquid ETFs — fastest way to cut systemic risk.
+3. Only then review single-name stops.
+
+Order matters: systemic beta risk kills faster than single-name risk in a gap. Pre-committed playbook beats improvisation."},
             {"id": "A3", "cat": "Black Swan", "keywords": ["cut", "scale", "vol", "risk", "stationarity", "budget", "leverage"],
              "q": "The S&P falls 12% in two sessions. Your quant equity book has a historically stable Sharpe of 1.4. Realised vol has tripled. Do you cut risk, hold, or add? Justify with numbers.",
              "ans": "Cut risk. A historically stable Sharpe assumes stationarity. When realised vol triples, position sizes calibrated to old vol now embed triple the risk. Scale positions so risk contribution returns to budget. Adding into a regime shift without evidence the edge still exists is usually leverage in disguise."},
             {"id": "A6", "cat": "Black Swan", "keywords": ["correlation", "diversification", "stressed", "gross", "hedge", "regime"],
-             "q": "Correlations across every risk asset go to 0.95. Your “diversified” multi-strategy book loses 6% in a day. What does this tell you about your risk model, and what do you change tonight?",
-             "ans": "Your diversification was conditional on a correlation regime that has disappeared. Tonight: re-estimate risk with stressed correlations (or a simple “all assets move together” scenario), cut gross exposure until the new risk numbers fit the budget, and review whether any “hedges” are actually the same bet."},
+             "q": "Correlations across every risk asset go to 0.95. Your 'diversified' multi-strategy book loses 6% in a day. What does this tell you about your risk model, and what do you change tonight?",
+             "ans": "Your diversification was conditional on a correlation regime that has disappeared. Tonight: re-estimate risk with stressed correlations (or a simple 'all assets move together' scenario), cut gross exposure until the new risk numbers fit the budget, and review whether any 'hedges' are actually the same bet."},
             {"id": "A7", "cat": "Black Swan", "keywords": ["pre-committed", "rules", "max", "gross", "net", "authority", "deputy", "automatic"],
              "q": "A black-swan event hits while you are on a plane with no reliable connection for 6 hours. What pre-committed rules should already be running so the fund survives without you?",
-             "ans": "Pre-committed rules must already exist: max gross/net, max single-name, automatic reduction triggers, authority matrix for the risk officer or deputy CIO, and a short list of liquid hedges that can be executed without debate. If those rules are not written and tested, the fund is dependent on one person’s presence."},
+             "ans": "Pre-committed rules must already exist: max gross/net, max single-name, automatic reduction triggers, authority matrix for the risk officer or deputy CIO, and a short list of liquid hedges that can be executed without debate. If those rules are not written and tested, the fund is dependent on one person's presence."},
             {"id": "A8", "cat": "Black Swan", "keywords": ["gamma", "delta", "hedge", "margin", "buy back", "priority"],
              "q": "You wake up to a 9% overnight drop in a market where you have significant gamma short. Describe the sequence of risk-reducing actions and the order of priority.",
              "ans": "Priority: reduce gamma and delta risk before the next move. Buy back short options or hedge delta aggressively while liquidity still exists. Margin will rise; cash and financing must be secured early. Short-gamma books die from gaps, not from slow trends."},
-            # Category B – Liquidity
+            {"id": "A9", "cat": "Black Swan", "keywords": ["circuit", "halt", "proxy", "futures", "cross-hedge", "basis"],
+             "q": "Cash equity markets hit a Level-2 circuit breaker and halt for 15 minutes while index futures continue sliding. Your book is long single-name equities. How do you manage the reopen risk?",
+             "ans": "Assess basis risk between halted cash names and live index futures. Do not panic-sell at market-on-open orders into an illiquid auction. Use liquid futures or correlated ETFs selectively only if net beta exceeds survival limits, and stagger limit orders for the reopen."},
+
+            # Category B – Liquidity & Counterparty
             {"id": "B11", "cat": "Liquidity", "keywords": ["cash", "collateral", "reduce", "gross", "communicate", "alternative", "financing"],
-             "q": "Prime-broker margin terms tighten 30% with 24 hours’ notice. Your gross exposure is already near the old limit. What is the ordered plan?",
+             "q": "Prime-broker margin terms tighten 30% with 24 hours' notice. Your gross exposure is already near the old limit. What is the ordered plan?",
              "ans": "Immediate inventory of free cash and unencumbered collateral. Reduce gross to fit the new limits before the deadline. Communicate early with the PB. Parallel workstream: explore alternative financing so you are not hostage to one counterparty."},
             {"id": "B14", "cat": "Liquidity", "keywords": ["liquidity ladder", "raise cash", "early", "communicate", "protect", "fire-sale"],
-             "q": "Your fund’s cash buffer is 4% of NAV. A large investor signals a possible 12% redemption in 20 days. Markets are illiquid. Plan the next 20 days.",
+             "q": "Your fund's cash buffer is 4% of NAV. A large investor signals a possible 12% redemption in 20 days. Markets are illiquid. Plan the next 20 days.",
              "ans": "Build a daily liquidity ladder. Identify positions that can be exited with acceptable impact. Raise cash early rather than hoping markets improve. Communicate with the investor about timeline and process. Protect remaining LPs from fire-sale prices."},
             {"id": "B16", "cat": "Liquidity", "keywords": ["multi-day", "participation", "impact", "limit", "time"],
              "q": "A position that is 2% of NAV represents 40% of the average daily volume. You need to exit. Design the execution plan under stressed liquidity.",
-             "ans": "Multi-day, low-participation execution with strict limits. Accept that exit will take time and will have cost. Do not try to “get it done today” unless survival requires it."},
-            # Category C – Leverage
+             "ans": "Multi-day, low-participation execution with strict limits. Accept that exit will take time and will have cost. Do not try to 'get it done today' unless survival requires it."},
+            {"id": "B18", "cat": "Liquidity", "keywords": ["prime broker", "haircut", "rehypothecation", "sweep", "counterparty", "treasury"],
+             "q": "Rumors swirl that one of your two prime brokers is facing severe liquidity stress and counterparties are pulling credit lines. Your excess cash and unencumbered Treasuries sit there. Action plan in the next 2 hours.",
+             "ans": "1. Immediately instruct sweeps/wires of all unencumbered free cash and excess collateral to your custodian or secondary PB.
+2. Novate or close derivative/CFD positions held at the stressed PB.
+3. Verify settlement queues so trades do not fail mid-transfer. Counterparty survival precedes P&L optimization."},
+            {"id": "B20", "cat": "Liquidity", "keywords": ["borrow", "recall", "squeeze", "cover", "partial", "cost"],
+             "q": "Your prime broker issues an immediate stock-borrow recall on 60% of a crowded short position that is already rallying 14% intraday. How do you execute the buy-in?",
+             "ans": "Confirm the exact recall deadline and check secondary PBs for alternative locate immediately. If no locate exists, begin disciplined VWAP/participation-capped covering right away—waiting until forced buy-in near the close guarantees maximum squeeze slippage."},
+
+            # Category C – Leverage & Margin
             {"id": "C21", "cat": "Leverage", "keywords": ["confirm", "liquidity", "reduce", "communicate", "early", "margin"],
              "q": "You receive a margin call that requires $18m in cash or securities by close of business. You have $11m free cash. Sequence of actions.",
-             "ans": "1. Confirm exact requirement and deadline with the broker.\n2. Identify fastest sources of liquidity (unencumbered collateral, liquid longs that can be sold).\n3. Reduce risk in parallel to lower future margin.\n4. Communicate early — silence is read as distress.\nNever wait until the last hour."},
+             "ans": "1. Confirm exact requirement and deadline with the broker.
+2. Identify fastest sources of liquidity (unencumbered collateral, liquid longs that can be sold).
+3. Reduce risk in parallel to lower future margin.
+4. Communicate early — silence is read as distress.
+Never wait until the last hour."},
             {"id": "C24", "cat": "Leverage", "keywords": ["respect", "stop", "pre-committed", "emotion", "re-enter"],
              "q": "You are approaching a hard stop-loss on a leveraged macro position. The thesis still looks intact but price action is violent. Do you respect the stop? Why?",
              "ans": "Yes — respect the stop. Pre-committed risk limits exist precisely for moments when emotion and narrative are strongest. The thesis can be re-entered later at lower size if the opportunity remains. Violating a hard stop once makes every future stop negotiable."},
             {"id": "C25", "cat": "Leverage", "keywords": ["automatic", "rule", "discipline", "opportunity", "limit"],
              "q": "After a 9% fund drawdown, an internal rule requires automatic 25% risk reduction. A PM argues the opportunity set has never been better. How do you rule?",
              "ans": "Enforce the rule. Automatic risk-reduction rules exist to protect the franchise when emotions and narratives are strongest. The opportunity can be re-assessed after the mandatory de-risk. Selective suspension of rules destroys their value."},
-            # Category D – Psychology
+            {"id": "C28", "cat": "Leverage", "keywords": ["carry", "financing", "roll", "spread", "asymmetric", "bleed"],
+             "q": "You hold a 6x leveraged long CFD book in a sideways market while overnight financing spikes from 6% to 11.5% annualized. How do you recalculate thesis viability?",
+             "ans": "At 6x leverage and 11.5% financing, carry drag is ~69% on posted margin per year (~0.19% of margin daily). Unless expected alpha exceeds carry + volatility drag over your realistic holding window, cut leverage or switch to defined-risk options."},
+
+            # Category D – Psychology & Discipline
             {"id": "D31", "cat": "Psychology", "keywords": ["size", "risk", "thesis", "opportunity", "opportunity cost", "separate"],
              "q": "You have been wrong on a major macro view for six weeks. P&L is −4.5% on that theme. The data still support your original thesis. How do you decide whether to hold, cut or reverse?",
              "ans": "Separate the research question from the risk question. Ask: (1) Is the position size still appropriate for current volatility and fund-level drawdown? (2) Has the thesis been invalidated by new information or only by price? (3) What is the opportunity cost of capital locked in this idea? Size is usually the first thing to cut; the binary hold/cut decision comes after risk is under control."},
             {"id": "D34", "cat": "Psychology", "keywords": ["make back", "over-trade", "process", "rule", "revenge"],
-             "q": "After a sharp recovery day you feel the urge to “make back” the remaining drawdown quickly. What process stops you from over-trading?",
-             "ans": "Pre-committed daily/weekly risk budgets and a rule that recovery periods still obey normal position-sizing. The urge to “get back to even” is one of the most expensive psychological patterns. Process > P&L in the moment."},
+             "q": "After a sharp recovery day you feel the urge to 'make back' the remaining drawdown quickly. What process stops you from over-trading?",
+             "ans": "Pre-committed daily/weekly risk budgets and a rule that recovery periods still obey normal position-sizing. The urge to 'get back to even' is one of the most expensive psychological patterns. Process > P&L in the moment."},
             {"id": "D37", "cat": "Psychology", "keywords": ["stop", "rationalis", "fresh", "rule", "override"],
-             "q": "A position hits your pre-defined stop. You immediately invent a new reason why “this time is different”. How do you catch and override that impulse?",
-             "ans": "Recognise the rationalisation pattern. Pre-commit to a rule: once a stop is hit, the position is closed or reduced first; any new thesis must be written up as a fresh trade with fresh risk allocation. The urge to “explain away” a stop is one of the most expensive psychological patterns in markets."},
+             "q": "A position hits your pre-defined stop. You immediately invent a new reason why 'this time is different'. How do you catch and override that impulse?",
+             "ans": "Recognise the rationalisation pattern. Pre-commit to a rule: once a stop is hit, the position is closed or reduced first; any new thesis must be written up as a fresh trade with fresh risk allocation. The urge to 'explain away' a stop is one of the most expensive psychological patterns in markets."},
+            {"id": "D39", "cat": "Psychology", "keywords": ["winner", "complacency", "size", "peak", "trim", "budget"],
+             "q": "You are up +19% on the year after three consecutive winning months and feel invincible. Your junior PM proposes doubling position limits to press the hot hand. How do you respond?",
+             "ans": "Reject doubling limits. Peak equity after a winning streak is when overconfidence and crowded positioning peak. Keep risk units constant (or lock in partial gains) so one regime reversal cannot erase three months of compounding."},
+
             # Category E – Investor Communication
             {"id": "E41", "cat": "Investor Communication", "keywords": ["factual", "calm", "actions", "liquidity", "honest", "process"],
              "q": "The fund is down 8% month-to-date in a violent market. An important allocator calls asking for an update. What do you say and what do you not say?",
@@ -587,20 +658,63 @@ Write your answer first, then reveal the professional teaching notes.
             {"id": "E44", "cat": "Investor Communication", "keywords": ["honest", "drivers", "actions", "outlook", "process"],
              "q": "Your monthly letter is due in four days. Performance is poor and several positions look worse. Structure of an honest, professional letter.",
              "ans": "Open with the number. Explain the main drivers without excuses. Detail the risk actions already taken. Give a sober outlook and what would change the view. Close with process and discipline. Never hide the ball; allocators respect clarity under pressure."},
-            # Category G – Capital Allocation
-            {"id": "G63", "cat": "Capital Allocation", "keywords": ["staged", "rules", "dry powder", "trigger", "reserve"],
-             "q": "You have dry powder. Markets are dislocated but you cannot tell whether this is the bottom or the middle of a larger cascade. Decision rules for staged deployment.",
-             "ans": "Use staged, rules-based deployment: e.g. 30% of dry powder now, 30% on a further X% decline or after stabilisation signals, remainder reserved. Never deploy 100% of cash at the first moment of dislocation. Explicitly write the triggers in advance so fear or FOMO does not dictate the pace."},
+            {"id": "E47", "cat": "Investor Communication", "keywords": ["gate", "fair", "equal", "liquidity", "communicate", "governance"],
+             "q": "Redemption requests reach 28% of NAV while 35% of your book is in illiquid credit. How do you decide between activating a fund-level gate vs. selling liquid assets first?",
+             "ans": "Never sell only liquid assets to pay early redeemers—that leaves remaining LPs stuck with an illiquid, toxic stub. Enforce pre-agreed gating or pro-rata side-pockets transparently so all LPs are treated equitably."},
+
+            # Category F – Macro, Commodities & FX Dislocations
+            {"id": "F51", "cat": "Macro & Commodities", "keywords": ["silver", "gold", "margin", "exchange", "volatility", "reduce", "spread"],
+             "q": "Silver (XAGUSD) surges 14% in 48 hours and futures exchanges hike initial margin requirements by 35% after the close. You are running a leveraged precious-metals relative-value book. Immediate actions?",
+             "ans": "1. Calculate the exact cash needed for the exchange margin hike before tomorrow's settlement.
+2. Trim leveraged XAGUSD/XAUUSD notional immediately—exchange margin hikes during parabolic spikes historically trigger forced liquidations and violent mean reversion.
+3. Verify cross-margin offsets between gold and silver."},
+            {"id": "F53", "cat": "Macro & Commodities", "keywords": ["intervention", "central bank", "slippage", "gap", "stop", "usd"],
+             "q": "A major central bank intervenes unannounced in FX markets, moving your currency pair 380 pips in 90 seconds and blowing right past your resting stop order. What is your protocol?",
+             "ans": "Do not freeze watching the unexecuted stop. Assess actual filled exposure immediately, check spread width before hitting market orders, hedge via liquid futures/options if spot spreads are 10x normal, and scale down to survive the second intervention wave."},
+            {"id": "F55", "cat": "Macro & Commodities", "keywords": ["yield", "curve", "duration", "basis", "deleverage", "repo"],
+             "q": "10-year Treasury yields jump 32 bps in a single session on a hot inflation print, causing a popular Treasury cash-futures basis trade to blow out. You run 12x leverage on the basis. What happens and what do you do?",
+             "ans": "Even though cash and futures converge at maturity, variation margin on futures is due daily in cash while repo haircuts widen. Cut gross notional immediately to preserve variation-margin liquidity rather than holding to maturity and getting liquidated mid-week."},
+            {"id": "F58", "cat": "Macro & Commodities", "keywords": ["oil", "supply", "stagflation", "equities", "hedge", "correlation"],
+             "q": "A Strait shipping blockade sends crude oil up 18% overnight while equities drop 5% and bond yields rise simultaneously (bonds fail to hedge stocks). How do you re-hedge a 60/40-style macro book?",
+             "ans": "Recognize the inflation/stagflation shock regime: bonds and equities are positively correlated. Cut duration exposure, reduce equity beta, and add energy/commodity or USD call spreads to protect against supply-driven inflation."},
+
+            # Category G – Capital Allocation & Deployment
             {"id": "G61", "cat": "Capital Allocation", "keywords": ["size", "liquidity", "probability", "margin of safety"],
              "q": "Forced selling has pushed a high-quality credit you know well to a price that implies a 35% probability of default. Your fundamental view is 8%. Sizing framework under residual liquidity risk.",
              "ans": "Size for the residual liquidity and gap risk, not just the expected value. Use a smaller position than the pure fundamental edge would suggest, leave dry powder for further weakness, and define an explicit exit if liquidity deteriorates further."},
-            # Category J – Integrated / Post-Crisis
+            {"id": "G63", "cat": "Capital Allocation", "keywords": ["staged", "rules", "dry powder", "trigger", "reserve"],
+             "q": "You have dry powder. Markets are dislocated but you cannot tell whether this is the bottom or the middle of a larger cascade. Decision rules for staged deployment.",
+             "ans": "Use staged, rules-based deployment: e.g. 30% of dry powder now, 30% on a further X% decline or after stabilisation signals, remainder reserved. Never deploy 100% of cash at the first moment of dislocation. Explicitly write the triggers in advance so fear or FOMO does not dictate the pace."},
+            {"id": "G66", "cat": "Capital Allocation", "keywords": ["pod", "drawdown", "cut", "reallocate", "risk budget", "platform"],
+             "q": "In a 6-pod multi-strategy book, Pod A is down 7% (nearing its 8% hard stop) while Pod B is flat with high liquidity and strong signal opportunity. How do you allocate risk capital today?",
+             "ans": "Cut Pod A's risk limit automatically per platform rules—never give a distressed pod extra capital to 'win it back'. Hold excess capital in reserve until volatility stabilizes before reallocating incremental budget to Pod B."},
+
+            # Category H – Quant, Execution & Model Failure
+            {"id": "H71", "cat": "Quant & Execution", "keywords": ["alpha", "decay", "crowding", "slippage", "halt", "audit"],
+             "q": "Your intraday mean-reversion algorithm suddenly suffers 4 consecutive losing days with 3x higher slippage than backtested, though no macro headline occurred. Diagnose and act.",
+             "ans": "Suspect either a structural liquidity provider withdrawal, a rival predatory algo exploiting your order signature, or a silent data/feed latency drift. Throttle position size to 20% (or pause live execution), audit tick timestamps and fill slippage, and randomize execution intervals."},
+            {"id": "H74", "cat": "Quant & Execution", "keywords": ["fat finger", "kill switch", "reconcile", "flatten", "limit"],
+             "q": "A bug in your execution script sends 10x intended lot size in EURUSD during the Asian-London crossover. What is the exact 60-second response?",
+             "ans": "1. Trigger the master kill-switch to halt all automated order routing.
+2. Flatten the excess 9x unintended exposure immediately at market—never 'wait for a bounce' on an operational error.
+3. Reconcile net position across broker and internal ledger before investigating code."},
+            {"id": "H77", "cat": "Quant & Execution", "keywords": ["regime", "overfit", "out-of-sample", "drawdown", "decommission"],
+             "q": "A momentum factor model that performed brilliantly for 3 years loses 11% in 3 weeks as market leadership violently rotates. How do you distinguish normal factor drawdown from permanent alpha decay?",
+             "ans": "Compare current factor drawdown and cross-sectional dispersion against historical out-of-sample stress distributions. Scale risk down via volatility targeting while running shadow-book diagnostics; only decommission if structural market mechanics (e.g., fee changes, regulation) permanently broke the edge."},
+
+            # Category J – Integrated & Post-Crisis
             {"id": "J96", "cat": "Integrated Crisis", "keywords": ["structure", "debate", "evidence", "process", "decide"],
-             "q": "After a severe drawdown the investment committee is split between “de-risk completely and rebuild later” and “this is the opportunity we have trained for”. How do you structure the debate and decide?",
+             "q": "After a severe drawdown the investment committee is split between 'de-risk completely and rebuild later' and 'this is the opportunity we have trained for'. How do you structure the debate and decide?",
              "ans": "Force both sides to quantify: remaining risk budget, liquidity, correlation assumptions, and what would falsify each view. Decide with a pre-agreed framework (e.g. risk budget first, then opportunity). Document the decision and the review triggers. Process legitimacy matters as much as the call itself."},
+            {"id": "J98", "cat": "Integrated Crisis", "keywords": ["survivor", "audit", "hedge", "cost", "tail", "review"],
+             "q": "You survived a major crash with only a −3.2% drawdown while peers lost −25%. Your team wants to celebrate and drop expensive tail hedges to boost returns. What do you do?",
+             "ans": "Conduct a rigorous post-mortem: separate genuine risk skill from lucky positioning. Monetize appreciated tail hedges systematically, but keep a permanent baseline tail-risk budget—dropping hedges right after a crisis leaves you naked for the aftershocks."},
             {"id": "J100", "cat": "Post-Crisis", "keywords": ["transparent", "letter", "counterpart", "after-action", "culture", "consistency"],
              "q": "Post-crisis: the fund has survived with capital intact but reputation is bruised. 90-day plan for restoring confidence with investors, counterparties and the team.",
-             "ans": "1. Investors: transparent letter + calls explaining what happened, what was done, and what has changed in process/limits.\n2. Counterparties: proactive updates on liquidity and risk; strengthen key relationships.\n3. Team: after-action review focused on learning (not blame), recognition of disciplined behaviour, and reset of risk culture.\nConsistency over the next 90 days matters more than any single presentation."},
+             "ans": "1. Investors: transparent letter + calls explaining what happened, what was done, and what has changed in process/limits.
+2. Counterparties: proactive updates on liquidity and risk; strengthen key relationships.
+3. Team: after-action review focused on learning (not blame), recognition of disciplined behaviour, and reset of risk culture.
+Consistency over the next 90 days matters more than any single presentation."},
         ]
 
         def score_answer(user_text, keywords):
@@ -624,28 +738,43 @@ Write your answer first, then reveal the professional teaching notes.
         if "show_answer" not in st.session_state:
             st.session_state.show_answer = False
 
-        idx = st.session_state.training_idx
-        item = TRAINING[idx]
+        cats = ["All Categories"] + sorted(list(set(t["cat"] for t in TRAINING)))
+        sel_cat = st.selectbox("Filter Scenarios by Category", cats, key="train_cat_filter")
+        filtered_training = TRAINING if sel_cat == "All Categories" else [t for t in TRAINING if t["cat"] == sel_cat]
 
-        st.markdown(f"**Category:** {item['cat']}  |  **Scenario {idx+1} of {len(TRAINING)}**")
+        if st.session_state.training_idx >= len(filtered_training):
+            st.session_state.training_idx = 0
+
+        idx = st.session_state.training_idx
+        item = filtered_training[idx]
+
+        top_bar1, top_bar2 = st.columns([3, 1])
+        with top_bar1:
+            st.markdown(f"**Category:** {item['cat']}  |  **Scenario {idx+1} of {len(filtered_training)}** (ID: `{item['id']}`)")
+        with top_bar2:
+            if st.button("🎲 Random Scenario", use_container_width=True):
+                st.session_state.training_idx = int(np.random.randint(0, len(filtered_training)))
+                st.session_state.show_answer = False
+                st.rerun()
+
         st.info(item["q"])
 
-        user_ans = st.text_area("Write your decision / answer here (process, order of actions, numbers where possible):", 
+        user_ans = st.text_area("Write your decision / answer here (process, order of actions, numbers where possible):",
                                 height=180, key=f"ans_{item['id']}")
 
         col1, col2, col3 = st.columns(3)
         with col1:
-            if st.button("Submit & Show Teaching Notes", type="primary"):
+            if st.button("Submit & Show Teaching Notes", type="primary", use_container_width=True):
                 st.session_state.training_answers[item["id"]] = user_ans
                 st.session_state.show_answer = True
                 st.rerun()
         with col2:
-            if st.button("← Previous") and idx > 0:
+            if st.button("← Previous", use_container_width=True) and idx > 0:
                 st.session_state.training_idx -= 1
                 st.session_state.show_answer = False
                 st.rerun()
         with col3:
-            if st.button("Next →") and idx < len(TRAINING)-1:
+            if st.button("Next →", use_container_width=True) and idx < len(filtered_training) - 1:
                 st.session_state.training_idx += 1
                 st.session_state.show_answer = False
                 st.rerun()
@@ -659,197 +788,232 @@ Write your answer first, then reveal the professional teaching notes.
             st.markdown(item["ans"])
             st.caption("These notes illustrate core principles. They are not the only correct path — they show the thinking that consistently separates funds that survive from those that do not.")
 
-        st.progress((idx + 1) / len(TRAINING))
-        st.caption(f"Completed answers: {len(st.session_state.training_answers)} / {len(TRAINING)}")
+        st.progress((idx + 1) / len(filtered_training))
+        st.caption(f"Total Completed Scenarios Across Bank: {len(st.session_state.training_answers)} / {len(TRAINING)}")
 
-    # ========== HARD MODE (original simulation) ==========
+    # ========== HARD MODE (EXPANDED MULTI-CAMPAIGN SIMULATION) ==========
     else:
-        st.subheader("Hard Mode – Live Simulation")
-        st.caption("Survive 10 rounds of escalating chaos. Decisions under rising stress.")
+        st.subheader("Hard Mode – Live Multi-Asset Crisis Simulation")
+        st.caption("Survive escalating market dislocations across equities, precious metals, FX, sovereign debt, and prime-broker shocks.")
 
         SCENARIOS = [
-            {"name": "Quiet Before the Storm", "desc": "Markets are calm... almost too calm.", "base_move": 0.015, "vol": 0.06, "pressure": 10,
-             "lesson": "Low volatility is often the most dangerous time. Complacency kills."},
-            {"name": "Sudden Liquidity Evaporation", "desc": "Bid-ask spreads explode. Exiting now costs extra.", "base_move": -0.06, "vol": 0.20, "pressure": 35,
+            {"name": "Quiet Before the Storm", "desc": "Realized volatility hits multi-year lows. Prime brokers offer cheap leverage; everyone is short VIX.", "base_move": 0.015, "vol": 0.06, "pressure": 10,
+             "lesson": "Low volatility is often the most dangerous time. Complacency breeds oversized leverage."},
+            {"name": "Sudden Liquidity Evaporation", "desc": "Bid-ask spreads explode 8x across cash and CFD books. Exiting now incurs heavy slippage.", "base_move": -0.06, "vol": 0.20, "pressure": 35,
              "lesson": "Always size for the exit, not the entry. Liquidity is a coward."},
-            {"name": "Coordinated Sell-Off", "desc": "All risk assets fall together. Correlations → 1.0.", "base_move": -0.11, "vol": 0.22, "pressure": 45,
-             "lesson": "Diversification fails exactly when you need it."},
-            {"name": "FOMO Melt-Up", "desc": "Parabolic move higher. Everyone shouts 'this time is different'.", "base_move": 0.13, "vol": 0.18, "pressure": 40,
+            {"name": "Coordinated Risk-Off Sell-Off", "desc": "Equities, crypto, and high-beta FX fall in lockstep. Cross-asset correlations spike to 0.96.", "base_move": -0.11, "vol": 0.22, "pressure": 45,
+             "lesson": "Diversification fails exactly when you need it most."},
+            {"name": "FOMO Parabolic Melt-Up", "desc": "Short squeeze + retail frenzy sends prices parabolic. Allocators ask why you aren't 100% long.", "base_move": 0.13, "vol": 0.18, "pressure": 40,
              "lesson": "The strongest urge to increase risk comes at the worst possible time."},
-            {"name": "Central Bank Surprise", "desc": "Unexpected hawkish shift. Growth names gap down.", "base_move": -0.09, "vol": 0.19, "pressure": 50,
-             "lesson": "Macro shocks hit fastest. Position sizing is your only real defense."},
-            {"name": "Financing Rate Spike", "desc": "Overnight rates jump. Leveraged longs bleed daily.", "base_move": -0.03, "vol": 0.14, "pressure": 30,
-             "lesson": "Financing is a silent killer in sideways markets."},
-            {"name": "Cascade Liquidations", "desc": "Forced selling creates a vicious feedback loop.", "base_move": -0.16, "vol": 0.28, "pressure": 70,
-             "lesson": "When others are forced to sell, your leverage becomes their problem too."},
-            {"name": "Dead Cat Bounce", "desc": "Sharp rally after pain. Looks like the bottom... maybe.", "base_move": 0.07, "vol": 0.21, "pressure": 55,
-             "lesson": "Revenge trading and 'getting back to even' are extremely expensive."},
-            {"name": "Black Swan Event", "desc": "True tail event. Moves that 'could never happen'.", "base_move": -0.22, "vol": 0.45, "pressure": 90,
-             "lesson": "You cannot fully hedge tail risk. Smaller size is the only reliable protection."},
-            {"name": "The Reckoning", "desc": "Final test. One more mistake can end the pod.", "base_move": -0.04, "vol": 0.25, "pressure": 80,
-             "lesson": "Surviving is the ultimate skill. Capital preservation compounds forever."}
+            {"name": "Hawkish Central Bank Shock", "desc": "Surprise 75 bps hike + QT acceleration. Real yields surge; growth and metals gap down.", "base_move": -0.09, "vol": 0.19, "pressure": 50,
+             "lesson": "Macro policy shocks hit fastest. Position sizing is your only real defense."},
+            {"name": "Overnight Financing & Repo Spike", "desc": "Funding markets seize. Overnight long carry triples while leveraged longs bleed daily.", "base_move": -0.03, "vol": 0.14, "pressure": 35,
+             "lesson": "Financing is a silent killer in sideways or stressed markets."},
+            {"name": "Silver & Commodity Margin Hike", "desc": "Precious metals swing 15% intraday; exchanges hike initial margin 35% overnight, triggering forced liquidations.", "base_move": -0.14, "vol": 0.27, "pressure": 65,
+             "lesson": "Exchange margin hikes turn profitable trades into forced liquidations if cash buffers are thin."},
+            {"name": "Unannounced FX Intervention", "desc": "Central bank intervenes in USD pairs by 400 pips in 2 minutes, jumping resting stop orders.", "base_move": -0.08, "vol": 0.24, "pressure": 60,
+             "lesson": "Gap risk renders tight stop-losses illusory on over-leveraged FX/CFD positions."},
+            {"name": "Prime Broker Haircut Tightening", "desc": "Your main PB cuts leverage limits by 30% with 4 hours' notice during heightened market stress.", "base_move": -0.07, "vol": 0.21, "pressure": 68,
+             "lesson": "Counterparty terms tighten when you are weakest—maintain unencumbered cash reserves."},
+            {"name": "Cascade Deleveraging Loop", "desc": "Multi-strat pods hit drawdown stops simultaneously, dumping crowded longs into a vacuum.", "base_move": -0.16, "vol": 0.28, "pressure": 75,
+             "lesson": "When crowded funds are forced to sell, their leverage becomes your mark-to-market loss."},
+            {"name": "Dead Cat Bounce & Short Squeeze", "desc": "Violent +8% bear-market rally tempts bruised traders to double down to 'get back to even'.", "base_move": 0.08, "vol": 0.23, "pressure": 60,
+             "lesson": "Revenge trading and 'getting back to even' are the fastest path to blowing up a pod."},
+            {"name": "Sovereign Debt & Basis Blowout", "desc": "Long-end Treasury yields spike 35 bps; cash-futures basis trades suffer severe variation margin calls.", "base_move": -0.10, "vol": 0.22, "pressure": 72,
+             "lesson": "Even 'low-risk' arbitrage strategies blow up when leverage meets variation margin stress."},
+            {"name": "Stagflation Supply Shock", "desc": "Energy prices surge 20% while growth stalls—both equities and bonds sell off together.", "base_move": -0.12, "vol": 0.25, "pressure": 78,
+             "lesson": "Traditional bond hedges fail during supply-driven inflation shocks."},
+            {"name": "Black Swan Tail Event", "desc": "True 6-sigma geopolitical/systemic shock. Liquidity vanishes and markets gap violently.", "base_move": -0.22, "vol": 0.45, "pressure": 92,
+             "lesson": "You cannot fully hedge tail risk. Smaller gross exposure is the only reliable protection."},
+            {"name": "The Final Reckoning", "desc": "Redemption notices arrive at quarter-end amid elevated volatility. Discipline decides survival.", "base_move": -0.05, "vol": 0.26, "pressure": 85,
+             "lesson": "Surviving is the ultimate skill. Capital preservation compounds forever."},
+            {"name": "Algorithmic Flash Crash", "desc": "Order-book liquidity disappears for 4 minutes; automated stop cascades trigger a 17% air-pocket.", "base_move": -0.17, "vol": 0.34, "pressure": 88,
+             "lesson": "Automated leverage meets thin order books with violent non-linear gap risk."},
+            {"name": "Currency Peg Break", "desc": "A major sovereign abandons its FX floor overnight; cross-currency books gap 25% before liquidity returns.", "base_move": -0.19, "vol": 0.38, "pressure": 90,
+             "lesson": "Asymmetric short-volatility bets against central-bank pegs carry catastrophic tail risk."},
+            {"name": "Repo Collateral Freeze", "desc": "Haircuts on corporate & EM collateral jump from 10% to 45% intraday, draining free cash.", "base_move": -0.11, "vol": 0.24, "pressure": 82,
+             "lesson": "Only sovereign cash and T-bills remain true liquidity when collateral chains freeze."},
+            {"name": "Cross-Pod Contagion", "desc": "A rival multi-billion-dollar fund is liquidated by its prime brokers, hammering every overlapping position.", "base_move": -0.15, "vol": 0.30, "pressure": 86,
+             "lesson": "Crowding risk means you share the balance sheet of the weakest leveraged holder."},
+            {"name": "Year-End Redemption Gauntlet", "desc": "Final stress test: illiquid markets, elevated financing, and investor liquidity demands collide.", "base_move": -0.06, "vol": 0.28, "pressure": 84,
+             "lesson": "True institutional edge is surviving every regime with capital and reputation intact."}
         ]
 
         if not game["active"]:
             st.markdown("""
             ### Hard Mode – Decision Making Under Pressure
-            Manage a **$1,000,000** pod for **10 rounds**.
+            Choose your campaign length and manage a **$1,000,000** pod through escalating market crises.
 
             Every round you decide:
-            - Capital Deployment (0–100%)
-            - Leverage (1x–12x)
-            - Hedge Level (0–50%)
-            - Risk Stance (Stay Disciplined / Increase Risk / De-risk)
+            - **Capital Deployment (0–100%)**
+            - **Leverage (1x–12x)**
+            - **Hedge Level (0–50%)**
+            - **Risk Stance (Stay Disciplined / Increase Risk / De-risk)**
 
-        **Scoring prioritizes process over outcome.**  
-        Revenge trading, FOMO and ignoring drawdowns are heavily punished.
-        """)
-        if st.button("🔥 Start Hard Mode Challenge", type="primary", use_container_width=True):
-            st.session_state.game = {
-                "active": True, "round": 0, "capital": 1_000_000.0,
-                "history": [], "max_rounds": 10, "peak": 1_000_000.0,
-                "stress": 0, "consecutive_losses": 0, "process_score": 0
-            }
-            st.rerun()
+            **Scoring prioritizes process over outcome.** Revenge trading, FOMO, and ignoring drawdowns are heavily penalized.
+            """)
+            camp_choice = st.selectbox(
+                "Select Crisis Campaign",
+                [
+                    "10-Round Standard Crisis",
+                    "15-Round Multi-Asset Gauntlet (FX, Metals & PB Shocks)",
+                    "20-Round Full Institutional Survival Marathon"
+                ],
+                index=2
+            )
+            rounds_target = 10 if "10-Round" in camp_choice else (15 if "15-Round" in camp_choice else 20)
+
+            if st.button("🔥 Start Hard Mode Challenge", type="primary", use_container_width=True):
+                st.session_state.game = {
+                    "active": True, "round": 0, "capital": 1_000_000.0,
+                    "history": [], "max_rounds": rounds_target, "peak": 1_000_000.0,
+                    "stress": 0, "consecutive_losses": 0, "process_score": 0,
+                    "campaign": camp_choice
+                }
+                st.rerun()
         else:
             round_num = game["round"]
             st.subheader(f"Round {round_num + 1} of {game['max_rounds']}  |  Stress: {game['stress']}/100")
             st.progress(min(game["stress"] / 100, 1.0))
 
-            c1, c2, c3 = st.columns(3)
+            c1, c2, c3, c4 = st.columns(4)
             c1.metric("Pod Capital", f"${game['capital']:,.0f}")
             c2.metric("Peak Capital", f"${game['peak']:,.0f}")
             dd = (game["capital"] - game["peak"]) / game["peak"] if game["peak"] > 0 else 0
             c3.metric("Current Drawdown", f"{dd*100:.1f}%")
+            c4.metric("Process Score", f"{game.get('process_score', 0):+d}")
 
-        if round_num >= game["max_rounds"] or game["capital"] < 400_000:
-            total_return = (game["capital"] / 1_000_000 - 1) * 100
-            max_dd = 0.0
-            peak = 1_000_000.0
-            for h in game["history"]:
-                peak = max(peak, h["capital_after"])
-                dd = (h["capital_after"] - peak) / peak
-                max_dd = min(max_dd, dd)
+            if round_num >= game["max_rounds"] or game["capital"] < 400_000:
+                total_return = (game["capital"] / 1_000_000 - 1) * 100
+                max_dd = 0.0
+                peak = 1_000_000.0
+                for h in game["history"]:
+                    peak = max(peak, h["capital_after"])
+                    dd_h = (h["capital_after"] - peak) / peak
+                    max_dd = min(max_dd, dd_h)
 
-            outcome_score = total_return * 8 - abs(max_dd) * 120
-            final_score = outcome_score + game.get("process_score", 0)
-            if game["capital"] < 550_000:
-                final_score -= 80
-            if game["capital"] < 400_000:
-                final_score = min(final_score, -50)
+                outcome_score = total_return * 8 - abs(max_dd) * 120
+                final_score = outcome_score + game.get("process_score", 0)
+                if game["capital"] < 550_000:
+                    final_score -= 80
+                if game["capital"] < 400_000:
+                    final_score = min(final_score, -50)
 
-            st.success("🏁 Challenge Finished")
-            m1, m2, m3, m4 = st.columns(4)
-            m1.metric("Final Capital", f"${game['capital']:,.0f}")
-            m2.metric("Total Return", f"{total_return:+.1f}%")
-            m3.metric("Max Drawdown", f"{max_dd*100:.1f}%")
-            m4.metric("Final Score", f"{final_score:.0f}")
+                st.success(f"🏁 {game.get('campaign', 'Challenge')} Finished")
+                m1, m2, m3, m4 = st.columns(4)
+                m1.metric("Final Capital", f"${game['capital']:,.0f}")
+                m2.metric("Total Return", f"{total_return:+.1f}%")
+                m3.metric("Max Drawdown", f"{max_dd*100:.1f}%")
+                m4.metric("Final Score", f"{final_score:.0f}")
 
-            if final_score > 100:
-                st.balloons()
-                st.markdown("### 🏆 Elite Risk Manager")
-            elif final_score > 40:
-                st.markdown("### 👍 Competent – Keep refining process")
-            else:
-                st.markdown("### 💥 Hard lesson. Review decisions below.")
-
-            st.markdown("### Decision Review")
-            for h in game["history"]:
-                with st.expander(f"Round {h['round']}: {h['scenario']} → {h['pnl_pct']*100:+.1f}%"):
-                    st.write(f"Deploy {h['deploy']*100:.0f}% | Leverage {h['leverage']:.1f}x | Hedge {h['hedge']*100:.0f}%")
-                    st.write(f"Market: {h['market_move']*100:+.1f}%")
-                    st.info(h["lesson"])
-                    if h.get("process_note"):
-                        st.warning(h["process_note"])
-
-            if st.button("Play Again"):
-                st.session_state.game["active"] = False
-                st.rerun()
-        else:
-            scenario = SCENARIOS[round_num]
-            vol_mult = 1.0 + (round_num * 0.06)
-            actual_move = scenario["base_move"] + np.random.normal(0, scenario["vol"] * vol_mult * 0.45)
-            actual_move = float(np.clip(actual_move, -0.35, 0.28))
-            game["stress"] = min(100, scenario["pressure"] + game["consecutive_losses"] * 8 + round_num * 3)
-
-            if scenario["pressure"] >= 60:
-                st.error(f"**SCENARIO: {scenario['name']}**")
-            else:
-                st.warning(f"**SCENARIO: {scenario['name']}**")
-            st.write(scenario["desc"])
-            st.caption(f"Psychological stress: {game['stress']}/100")
-
-            st.markdown("### Make Your Decisions")
-            col1, col2 = st.columns(2)
-            with col1:
-                deploy_pct = st.slider("Capital to Deploy", 0, 100, 40, key=f"dep_{round_num}") / 100
-                lev = st.slider("Leverage", 1.0, 12.0, 2.0, 0.5, key=f"lev_{round_num}")
-            with col2:
-                hedge = st.slider("Hedge Protection (%)", 0, 50, 10, key=f"hedge_{round_num}") / 100
-                stance = st.selectbox("Risk Stance",
-                                      ["Stay Disciplined", "Increase Risk (FOMO/Revenge)", "De-risk Aggressively"],
-                                      key=f"stance_{round_num}")
-
-            exposure = deploy_pct * lev
-            st.metric("Net Exposure (after hedge)", f"{exposure * (1-hedge)*100:.0f}%")
-            hedge_cost = exposure * hedge * 0.015
-
-            if st.button("🔒 LOCK IN DECISION", type="primary", use_container_width=True):
-                net_exposure = exposure * (1 - hedge)
-                pnl_pct = actual_move * net_exposure - hedge_cost
-                if lev >= 4:
-                    pnl_pct -= 0.0015 * lev
-
-                process_note = ""
-                process_points = 0
-                if net_exposure > 3.5 and actual_move < -0.09:
-                    pnl_pct *= 1.15
-                    process_note += "Forced deleveraging amplified losses. "
-                    process_points -= 15
-                elif net_exposure < 1.8 and abs(actual_move) > 0.10:
-                    process_points += 8
-                    process_note += "Good restraint in extreme conditions. "
-
-                if stance == "Stay Disciplined":
-                    process_points += 12
-                elif stance == "Increase Risk (FOMO/Revenge)" and game["consecutive_losses"] > 0:
-                    process_points -= 20
-                    process_note += "Revenge trading detected. "
-                elif stance == "De-risk Aggressively" and game["capital"] > game["peak"] * 0.92:
-                    process_points += 5
-
-                current_dd = (game["capital"] - game["peak"]) / game["peak"]
-                if current_dd < -0.12 and deploy_pct > 0.6:
-                    process_points -= 12
-                    process_note += "Increased risk while already in deep drawdown. "
-
-                new_capital = max(game["capital"] * (1 + pnl_pct), 50_000)
-                if pnl_pct < 0:
-                    game["consecutive_losses"] += 1
+                if final_score > 140:
+                    st.balloons()
+                    st.markdown("### 🏆 Elite Institutional Risk Manager")
+                elif final_score > 50:
+                    st.markdown("### 👍 Competent – Strong survival instincts, keep refining process")
                 else:
-                    game["consecutive_losses"] = 0
+                    st.markdown("### 💥 Hard lesson. Review your risk & leverage decisions below.")
 
-                game["history"].append({
-                    "round": round_num + 1, "scenario": scenario["name"],
-                    "deploy": deploy_pct, "leverage": lev, "hedge": hedge, "stance": stance,
-                    "market_move": actual_move, "pnl_pct": pnl_pct,
-                    "capital_after": new_capital, "lesson": scenario["lesson"],
-                    "process_note": process_note
-                })
-                game["capital"] = new_capital
-                game["peak"] = max(game["peak"], new_capital)
-                game["process_score"] = game.get("process_score", 0) + process_points
-                game["round"] += 1
-                st.session_state.game = game
-                st.rerun()
+                st.markdown("### Decision Review")
+                for h in game["history"]:
+                    with st.expander(f"Round {h['round']}: {h['scenario']} → {h['pnl_pct']*100:+.1f}%"):
+                        st.write(f"Deploy {h['deploy']*100:.0f}% | Leverage {h['leverage']:.1f}x | Hedge {h['hedge']*100:.0f}% | Stance: {h.get('stance', 'N/A')}")
+                        st.write(f"Market Move: {h['market_move']*100:+.1f}% | Ending Capital: ${h['capital_after']:,.0f}")
+                        st.info(h["lesson"])
+                        if h.get("process_note"):
+                            st.warning(h["process_note"])
 
-            if game["history"]:
-                last = game["history"][-1]
-                st.markdown("---")
-                st.markdown(f"**Previous:** {last['scenario']} → Market {last['market_move']*100:+.1f}% → P&L {last['pnl_pct']*100:+.1f}%")
-                st.info(last["lesson"])
-                if last.get("process_note"):
-                    st.warning(last["process_note"])
+                if st.button("Play Again", type="primary"):
+                    st.session_state.game["active"] = False
+                    st.rerun()
+            else:
+                scenario = SCENARIOS[round_num % len(SCENARIOS)]
+                vol_mult = 1.0 + (round_num * 0.04)
+                actual_move = scenario["base_move"] + np.random.normal(0, scenario["vol"] * vol_mult * 0.45)
+                actual_move = float(np.clip(actual_move, -0.35, 0.28))
+                game["stress"] = min(100, scenario["pressure"] + game["consecutive_losses"] * 8 + round_num * 2)
+
+                if scenario["pressure"] >= 60:
+                    st.error(f"**SCENARIO: {scenario['name']}**")
+                else:
+                    st.warning(f"**SCENARIO: {scenario['name']}**")
+                st.write(scenario["desc"])
+                st.caption(f"Psychological stress: {game['stress']}/100")
+
+                st.markdown("### Make Your Decisions")
+                col1, col2 = st.columns(2)
+                with col1:
+                    deploy_pct = st.slider("Capital to Deploy", 0, 100, 40, key=f"dep_{round_num}") / 100
+                    lev = st.slider("Leverage", 1.0, 12.0, 2.0, 0.5, key=f"lev_{round_num}")
+                with col2:
+                    hedge = st.slider("Hedge Protection (%)", 0, 50, 10, key=f"hedge_{round_num}") / 100
+                    stance = st.selectbox("Risk Stance",
+                                          ["Stay Disciplined", "Increase Risk (FOMO/Revenge)", "De-risk Aggressively"],
+                                          key=f"stance_{round_num}")
+
+                exposure = deploy_pct * lev
+                st.metric("Net Exposure (after hedge)", f"{exposure * (1-hedge)*100:.0f}%")
+                hedge_cost = exposure * hedge * 0.015
+
+                if st.button("🔒 LOCK IN DECISION", type="primary", use_container_width=True):
+                    net_exposure = exposure * (1 - hedge)
+                    pnl_pct = actual_move * net_exposure - hedge_cost
+                    if lev >= 4:
+                        pnl_pct -= 0.0015 * lev
+
+                    process_note = ""
+                    process_points = 0
+                    if net_exposure > 3.5 and actual_move < -0.09:
+                        pnl_pct *= 1.15
+                        process_note += "Forced deleveraging amplified losses. "
+                        process_points -= 15
+                    elif net_exposure < 1.8 and abs(actual_move) > 0.10:
+                        process_points += 8
+                        process_note += "Good restraint in extreme conditions. "
+
+                    if stance == "Stay Disciplined":
+                        process_points += 12
+                    elif stance == "Increase Risk (FOMO/Revenge)" and game["consecutive_losses"] > 0:
+                        process_points -= 20
+                        process_note += "Revenge trading detected. "
+                    elif stance == "Increase Risk (FOMO/Revenge)" and actual_move < -0.08:
+                        process_points -= 15
+                        process_note += "Aggressive risk-on into a severe shock. "
+                    elif stance == "De-risk Aggressively" and game["capital"] > game["peak"] * 0.92:
+                        process_points += 5
+
+                    current_dd = (game["capital"] - game["peak"]) / game["peak"]
+                    if current_dd < -0.12 and deploy_pct > 0.6:
+                        process_points -= 12
+                        process_note += "Increased risk while already in deep drawdown. "
+
+                    new_capital = max(game["capital"] * (1 + pnl_pct), 50_000)
+                    if pnl_pct < 0:
+                        game["consecutive_losses"] += 1
+                    else:
+                        game["consecutive_losses"] = 0
+
+                    game["history"].append({
+                        "round": round_num + 1, "scenario": scenario["name"],
+                        "deploy": deploy_pct, "leverage": lev, "hedge": hedge, "stance": stance,
+                        "market_move": actual_move, "pnl_pct": pnl_pct,
+                        "capital_after": new_capital, "lesson": scenario["lesson"],
+                        "process_note": process_note
+                    })
+                    game["capital"] = new_capital
+                    game["peak"] = max(game["peak"], new_capital)
+                    game["process_score"] = game.get("process_score", 0) + process_points
+                    game["round"] += 1
+                    st.session_state.game = game
+                    st.rerun()
+
+                if game["history"]:
+                    last = game["history"][-1]
+                    st.markdown("---")
+                    st.markdown(f"**Previous:** {last['scenario']} → Market {last['market_move']*100:+.1f}% → P&L {last['pnl_pct']*100:+.1f}%")
+                    st.info(last["lesson"])
+                    if last.get("process_note"):
+                        st.warning(last["process_note"])
 
 # -------------------- LESSONS --------------------
 with tabs[6]:
@@ -1251,8 +1415,186 @@ https://openstax.org/details/books/principles-finance
 This simulator is an independent educational project and is **not** affiliated with or endorsed by OpenStax or Rice University.
         """)
 
-# -------------------- SETTINGS & EXPORT --------------------
+# -------------------- QUANT & RISK LAB (ADDED) --------------------
 with tabs[7]:
+    from scipy.optimize import minimize
+    from scipy.stats import norm
+
+    st.header("🧠 Quant & Portfolio Intelligence Lab")
+    st.caption("VaR / CVaR • Stress Testing • Efficient Frontier & Risk Parity • Brinson Attribution • Macro Regime & DCF • Options Greeks")
+
+    @st.cache_data(ttl=600, max_entries=100)
+    def _q_fetch_hist(syms_tuple, period="1y"):
+        if not syms_tuple:
+            return pd.DataFrame()
+        clean = [normalize_symbol(s) for s in syms_tuple]
+        try:
+            raw = yf.download(clean, period=period, auto_adjust=True, progress=False)
+            if raw.empty:
+                return pd.DataFrame()
+            if isinstance(raw.columns, pd.MultiIndex):
+                df_c = raw["Close"].copy()
+            else:
+                df_c = raw[["Close"]].copy()
+                df_c.columns = [clean[0]]
+            return df_c.dropna(how="all").ffill().dropna()
+        except Exception:
+            return pd.DataFrame()
+
+    @st.cache_data(ttl=1800, max_entries=50)
+    def _q_fetch_fund(sym):
+        try:
+            t = yf.Ticker(normalize_symbol(sym))
+            return t.info or {}
+        except Exception:
+            return {}
+
+    sub_risk, sub_opt, sub_macro, sub_opts = st.tabs([
+        "🛡️ VaR & Stress Lab",
+        "⚖️ Optimizer & Attribution",
+        "🌍 Macro & DCF",
+        "📐 Options Greeks"
+    ])
+
+    with sub_risk:
+        r_syms_str = st.text_input("Portfolio Tickers (comma-separated)", "SPY, QQQ, GLD, TLT, BTC-USD", key="q_risk_syms")
+        r_w_str = st.text_input("Weights (comma-separated)", "0.35, 0.25, 0.15, 0.15, 0.10", key="q_risk_w")
+        rc1, rc2, rc3 = st.columns(3)
+        with rc1:
+            r_per = st.selectbox("Lookback", ["6mo", "1y", "2y", "5y"], index=1, key="q_r_per")
+        with rc2:
+            r_conf = st.selectbox("Confidence", [0.95, 0.99], index=1, format_func=lambda x: f"{int(x*100)}%", key="q_r_conf")
+        with rc3:
+            r_hor = st.slider("Horizon (Days)", 1, 20, 1, key="q_r_hor")
+
+        r_syms = [normalize_symbol(x) for x in r_syms_str.split(",") if x.strip()]
+        try:
+            r_w = [float(x.strip()) for x in r_w_str.split(",") if x.strip()]
+            if len(r_w) != len(r_syms):
+                r_w = [1.0 / len(r_syms)] * len(r_syms)
+        except Exception:
+            r_w = [1.0 / max(len(r_syms), 1)] * len(r_syms)
+
+        hdf = _q_fetch_hist(tuple(r_syms), period=r_per)
+        vsyms = [s for s in r_syms if s in hdf.columns]
+        if not hdf.empty and vsyms:
+            w_arr = np.array([r_w[r_syms.index(s)] for s in vsyms])
+            rets = hdf[vsyms].pct_change().dropna()
+            prets = rets.dot(w_arr)
+            alpha = 1.0 - r_conf
+            h_var = -np.percentile(prets, alpha * 100) * np.sqrt(r_hor)
+            h_cvar = -prets[prets <= -np.percentile(prets, alpha * 100)].mean() * np.sqrt(r_hor)
+            z_sc = norm.ppf(r_conf)
+            p_var = (z_sc * prets.std() - prets.mean()) * np.sqrt(r_hor)
+
+            np.random.seed(42)
+            try:
+                L = np.linalg.cholesky(rets.cov().values + np.eye(len(vsyms)) * 1e-10)
+                mc_sim = (rets.mean().values + np.random.normal(size=(5000, len(vsyms))) @ L.T) @ w_arr
+                mc_var = -np.percentile(mc_sim, alpha * 100) * np.sqrt(r_hor)
+            except Exception:
+                mc_var = p_var
+
+            m1, m2, m3, m4 = st.columns(4)
+            m1.metric("Historical VaR", f"{h_var*100:.2f}%", f"${h_var*current_equity:,.0f}")
+            m2.metric("Historical CVaR", f"{h_cvar*100:.2f}%", f"${h_cvar*current_equity:,.0f}")
+            m3.metric("Parametric VaR", f"{p_var*100:.2f}%", f"${p_var*current_equity:,.0f}")
+            m4.metric("Monte Carlo VaR", f"{mc_var*100:.2f}%", f"${mc_var*current_equity:,.0f}")
+
+            st.markdown("#### Custom Macro Shock Stress Test")
+            shocks = {}
+            scols = st.columns(min(len(vsyms), 4))
+            for i, s in enumerate(vsyms):
+                with scols[i % len(scols)]:
+                    shocks[s] = st.slider(f"{s} Shock (%)", -40.0, 40.0, 0.0, 1.0, key=f"q_sh_{s}") / 100.0
+            sh_ret = sum(w_arr[i] * shocks[s] for i, s in enumerate(vsyms))
+            st.metric("Stressed P&L Impact", f"{sh_ret*100:+.2f}%", f"${sh_ret*current_equity:+,.0f}")
+
+    with sub_opt:
+        o_syms_str = st.text_input("Optimizer Universe", "SPY, QQQ, GLD, TLT, NVDA, BTC-USD", key="q_o_syms")
+        o_syms = [normalize_symbol(x) for x in o_syms_str.split(",") if x.strip()]
+        ohdf = _q_fetch_hist(tuple(o_syms), period="1y")
+        ovsyms = [s for s in o_syms if s in ohdf.columns]
+        if len(ovsyms) >= 2:
+            orets = ohdf[ovsyms].pct_change().dropna()
+            mu = orets.mean().values * 252
+            cov = orets.cov().values * 252
+            n = len(ovsyms)
+            bnds = tuple((0.0, 0.5) for _ in range(n))
+            cons = ({"type": "eq", "fun": lambda w: np.sum(w) - 1.0},)
+            w0 = np.array([1.0 / n] * n)
+            res_s = minimize(lambda w: -(np.dot(w, mu) - 0.0425) / max(np.sqrt(w @ cov @ w), 1e-8), w0, method="SLSQP", bounds=bnds, constraints=cons)
+            res_rp = minimize(lambda w: np.sum((w * (cov @ w) / max(np.sqrt(w @ cov @ w), 1e-8) - np.sqrt(w @ cov @ w) / n) ** 2), w0, method="SLSQP", bounds=tuple((0.01, 0.5) for _ in range(n)), constraints=cons)
+            st.dataframe(pd.DataFrame({
+                "Asset": ovsyms,
+                "Max Sharpe %": np.round((res_s.x if res_s.success else w0) * 100, 2),
+                "Risk Parity %": np.round((res_rp.x if res_rp.success else w0) * 100, 2)
+            }), use_container_width=True, hide_index=True)
+
+        st.markdown("#### Brinson Attribution")
+        attr_df = st.data_editor(pd.DataFrame([
+            {"Sleeve": "Equities", "Wp %": 50.0, "Wb %": 50.0, "Rp %": 13.0, "Rb %": 11.0},
+            {"Sleeve": "Metals & Macro", "Wp %": 30.0, "Wb %": 20.0, "Rp %": 16.0, "Rb %": 12.0},
+            {"Sleeve": "Bonds & Cash", "Wp %": 20.0, "Wb %": 30.0, "Rp %": 4.5, "Rb %": 4.0},
+        ]), num_rows="dynamic", use_container_width=True, key="q_attr_df")
+        if not attr_df.empty:
+            wp, wb, rp, rb = attr_df["Wp %"]/100, attr_df["Wb %"]/100, attr_df["Rp %"]/100, attr_df["Rb %"]/100
+            tot_rb = (wb * rb).sum()
+            alloc = ((wp - wb) * (rb - tot_rb)).sum() * 100
+            sel = (wb * (rp - rb)).sum() * 100
+            st.metric("Active Alpha (Alloc + Sel)", f"{alloc + sel:+.2f}%", f"Alloc: {alloc:+.2f}% | Sel: {sel:+.2f}%")
+
+    with sub_macro:
+        m_hist = _q_fetch_hist(("SPY", "TLT", "GLD", "SLV", "^VIX"), period="6mo")
+        if not m_hist.empty and len(m_hist) >= 21:
+            spy_c = m_hist["SPY"].iloc[-1] / m_hist["SPY"].iloc[-21] - 1 if "SPY" in m_hist else 0
+            tlt_c = m_hist["TLT"].iloc[-1] / m_hist["TLT"].iloc[-21] - 1 if "TLT" in m_hist else 0
+            vix_c = m_hist["^VIX"].iloc[-1] if "^VIX" in m_hist else 18.0
+            reg = "Volatility / Liquidity Stress" if vix_c > 26 else ("Risk-On Growth" if spy_c > 0 and tlt_c < 0 else ("Goldilocks" if spy_c > 0 else "Defensive / Risk-Off"))
+            st.success(f"Detected Macro Regime: **{reg}** (20D SPY: {spy_c*100:+.2f}%, 20D TLT: {tlt_c*100:+.2f}%, VIX: {vix_c:.1f})")
+
+        dcf_t = st.text_input("DCF Ticker", "AAPL", key="q_dcf_t").upper().strip()
+        finfo = _q_fetch_fund(dcf_t)
+        fcf_b = finfo.get("freeCashflow", 5e9) / 1e9
+        g_rate = st.slider("5Y FCF Growth (%)", 0.0, 25.0, 10.0, 0.5, key="q_g") / 100
+        w_rate = st.slider("WACC (%)", 6.0, 14.0, 9.0, 0.25, key="q_w") / 100
+        sh_out = finfo.get("sharesOutstanding") or 1e9
+        if w_rate > 0.025 and sh_out > 0:
+            pv_fcf = sum((fcf_b * 1e9 * ((1 + g_rate) ** t)) / ((1 + w_rate) ** t) for t in range(1, 6))
+            tv_pv = ((fcf_b * 1e9 * ((1 + g_rate) ** 5) * 1.025) / (w_rate - 0.025)) / ((1 + w_rate) ** 5)
+            val_sh = (pv_fcf + tv_pv + (finfo.get("totalCash") or 0) - (finfo.get("totalDebt") or 0)) / sh_out
+            st.metric(f"{dcf_t} DCF Intrinsic Value", f"${max(val_sh, 0):,.2f}")
+
+    with sub_opts:
+        oc1, oc2, oc3 = st.columns(3)
+        with oc1:
+            S_o = st.number_input("Spot", value=100.0, key="q_s")
+            K_o = st.number_input("Strike", value=100.0, key="q_k")
+        with oc2:
+            dte_o = st.slider("DTE", 1, 365, 30, key="q_dte")
+            iv_o = st.slider("IV (%)", 5.0, 120.0, 25.0, 1.0, key="q_iv") / 100
+        with oc3:
+            typ_o = st.selectbox("Option", ["CALL", "PUT"], key="q_typ")
+            qty_o = st.number_input("Contracts (x100)", value=1, min_value=1, key="q_qty")
+        T_o = max(dte_o / 365.0, 1e-5)
+        d1 = (np.log(S_o / K_o) + (0.0425 + 0.5 * iv_o ** 2) * T_o) / (iv_o * np.sqrt(T_o))
+        d2 = d1 - iv_o * np.sqrt(T_o)
+        if typ_o == "CALL":
+            px_o = S_o * norm.cdf(d1) - K_o * np.exp(-0.0425 * T_o) * norm.cdf(d2)
+            dl_o = norm.cdf(d1)
+        else:
+            px_o = K_o * np.exp(-0.0425 * T_o) * norm.cdf(-d2) - S_o * norm.cdf(-d1)
+            dl_o = norm.cdf(d1) - 1.0
+        ga_o = norm.pdf(d1) / (S_o * iv_o * np.sqrt(T_o))
+        ve_o = S_o * norm.pdf(d1) * np.sqrt(T_o) / 100.0
+        o1, o2, o3, o4 = st.columns(4)
+        o1.metric("Option Price", f"${px_o:.2f}")
+        o2.metric("Delta (x100)", f"{dl_o * qty_o * 100:+.1f}")
+        o3.metric("Gamma (x100)", f"{ga_o * qty_o * 100:+.3f}")
+        o4.metric("Vega ($/1% IV)", f"${ve_o * qty_o * 100:+.2f}")
+
+# -------------------- SETTINGS & EXPORT --------------------
+with tabs[8]:
     st.subheader("Settings")
     settings["max_position_pct"] = st.slider("Max Position Size (% of equity)", 5, 50, int(settings["max_position_pct"]*100)) / 100
     settings["default_risk_pct"] = st.slider("Default Risk per Trade (%)", 0.25, 3.0, float(settings["default_risk_pct"]*100), 0.25) / 100
