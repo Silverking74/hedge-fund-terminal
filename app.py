@@ -28,60 +28,19 @@ def apply_theme():
     if st.session_state.theme == "dark":
         st.markdown("""
         <style>
-        .stApp {
-            background: radial-gradient(circle at top right, #1b0f2e 0%, #09070e 45%, #050408 100%);
-            color: #f3efff;
-        }
-        h1, h2, h3 {
-            color: #e9d5ff !important;
-            letter-spacing: -0.01em;
-        }
-        .stMetric {
-            background: linear-gradient(145deg, #130d21 0%, #0c0914 100%);
-            padding: 14px;
-            border-radius: 12px;
-            border: 1px solid #581c87;
-            box-shadow: 0 4px 18px rgba(126, 34, 206, 0.16);
-        }
-        div[data-testid="stMetricValue"] {
-            color: #f5d0fe !important;
-        }
-        section[data-testid="stSidebar"] {
-            background: linear-gradient(180deg, #0d0917 0%, #07050c 100%);
-            border-right: 1px solid #3b0764;
-        }
-        .stTabs [data-baseweb="tab"] {
-            background-color: #130d21;
-            border: 1px solid #3b0764;
-            border-radius: 8px;
-            color: #d8b4fe;
-        }
-        .stTabs [aria-selected="true"] {
-            background: linear-gradient(90deg, #6b21a8 0%, #4c1d95 100%) !important;
-            border-color: #eab308 !important;
-            color: #ffffff !important;
-        }
-        div[data-testid="stExpander"] {
-            background-color: #110b1d;
-            border: 1px solid #4c1d95;
-            border-radius: 10px;
-        }
-        button[kind="primary"] {
-            background: linear-gradient(90deg, #7e22ce 0%, #581c87 100%) !important;
-            border: 1px solid #eab308 !important;
-            color: #ffffff !important;
-        }
-        button[kind="primary"]:hover {
-            box-shadow: 0 0 14px rgba(168, 85, 247, 0.55);
-        }
+        .stApp { background-color: #0e1117; color: #fafafa; }
+        .stMetric { background-color: #1a1d24; padding: 14px; border-radius: 10px; border: 1px solid #2d3340; }
+        section[data-testid="stSidebar"] { background-color: #161b22; }
+        .stTabs [data-baseweb="tab"] { background-color: #1a1d24; border-radius: 8px; }
+        div[data-testid="stExpander"] { background-color: #1a1d24; border-radius: 8px; }
         </style>
         """, unsafe_allow_html=True)
     else:
         st.markdown("""
         <style>
-        .stApp { background-color: #faf7ff; color: #1e1035; }
-        .stMetric { background-color: #ffffff; padding: 14px; border-radius: 12px; border: 1px solid #d8b4fe; }
-        section[data-testid="stSidebar"] { background-color: #f3e8ff; }
+        .stApp { background-color: #f8f9fa; color: #212529; }
+        .stMetric { background-color: #ffffff; padding: 14px; border-radius: 10px; border: 1px solid #dee2e6; }
+        section[data-testid="stSidebar"] { background-color: #e9ecef; }
         </style>
         """, unsafe_allow_html=True)
 
@@ -428,7 +387,6 @@ tabs = st.tabs([
     "🧮 Position Sizer",
     "🎮 Crisis Manager",
     "📚 Lessons",
-    "🧠 Quant & Risk Lab",
     "⚙️ Settings & Export"
 ])
 
@@ -452,8 +410,8 @@ with tabs[0]:
         fig = go.Figure()
         fig.add_trace(go.Scatter(
             x=eq_df["date"], y=eq_df["equity"], mode="lines", name="Equity",
-            line=dict(color="#a855f7", width=2.8),
-            fill="tozeroy", fillcolor="rgba(168,85,247,0.16)"
+            line=dict(color="#00d4aa", width=2.8),
+            fill="tozeroy", fillcolor="rgba(0,212,170,0.12)"
         ))
         fig.add_hline(y=STARTING_CAPITAL, line_dash="dot", line_color="gray",
                       annotation_text="Starting Capital", annotation_position="bottom right")
@@ -561,22 +519,22 @@ with tabs[5]:
     if "game" not in st.session_state:
         st.session_state.game = {
             "active": False, "round": 0, "capital": 1_000_000.0,
-            "history": [], "max_rounds": 15, "peak": 1_000_000.0,
-            "stress": 0, "consecutive_losses": 0, "process_score": 0,
-            "campaign": "15-Round Full Multi-Asset Gauntlet"
+            "history": [], "max_rounds": 10, "peak": 1_000_000.0,
+            "stress": 0, "consecutive_losses": 0, "process_score": 0
         }
     game = st.session_state.game
 
     # ========== DECISION TRAINING BANK ==========
     if mode == "Decision Training Bank (Scenarios + Written Answers)":
-        st.subheader("Crisis Mindset & Decision Training Bank (35 Institutional Scenarios)")
+        st.subheader("Crisis Mindset & Decision Training Bank")
         st.markdown("""
 These scenarios are deliberately incomplete — real crises never arrive with full information.  
-Filter by category or jump to a random drill. Write your answer first, then reveal the professional teaching notes.
+Write your answer first, then reveal the professional teaching notes.
         """)
 
+        # Training scenarios (selected high-value ones from the bank)
         TRAINING = [
-            # Category A – Black Swan & Tail Gaps
+            # Category A – Black Swan
             {"id": "A1", "cat": "Black Swan", "keywords": ["measure", "net", "gross", "beta", "reduce", "hedge", "futures", "etf", "order", "liquidity", "pre-committed"],
              "q": "Markets gap down 8% at the open on a geopolitical shock. Your equity long/short book is +35% net. What are your first three actions in the first 30 minutes, and why that order?",
              "ans": "1. Immediately measure current net, gross, beta and liquidity.\n2. Reduce net exposure toward target (or neutral) via index futures / liquid ETFs — fastest way to cut systemic risk.\n3. Only then review single-name stops.\n\nOrder matters: systemic beta risk kills faster than single-name risk in a gap. Pre-committed playbook beats improvisation."},
@@ -584,36 +542,25 @@ Filter by category or jump to a random drill. Write your answer first, then reve
              "q": "The S&P falls 12% in two sessions. Your quant equity book has a historically stable Sharpe of 1.4. Realised vol has tripled. Do you cut risk, hold, or add? Justify with numbers.",
              "ans": "Cut risk. A historically stable Sharpe assumes stationarity. When realised vol triples, position sizes calibrated to old vol now embed triple the risk. Scale positions so risk contribution returns to budget. Adding into a regime shift without evidence the edge still exists is usually leverage in disguise."},
             {"id": "A6", "cat": "Black Swan", "keywords": ["correlation", "diversification", "stressed", "gross", "hedge", "regime"],
-             "q": "Correlations across every risk asset go to 0.95. Your 'diversified' multi-strategy book loses 6% in a day. What does this tell you about your risk model, and what do you change tonight?",
-             "ans": "Your diversification was conditional on a correlation regime that has disappeared. Tonight: re-estimate risk with stressed correlations (or a simple 'all assets move together' scenario), cut gross exposure until the new risk numbers fit the budget, and review whether any 'hedges' are actually the same bet."},
+             "q": "Correlations across every risk asset go to 0.95. Your “diversified” multi-strategy book loses 6% in a day. What does this tell you about your risk model, and what do you change tonight?",
+             "ans": "Your diversification was conditional on a correlation regime that has disappeared. Tonight: re-estimate risk with stressed correlations (or a simple “all assets move together” scenario), cut gross exposure until the new risk numbers fit the budget, and review whether any “hedges” are actually the same bet."},
             {"id": "A7", "cat": "Black Swan", "keywords": ["pre-committed", "rules", "max", "gross", "net", "authority", "deputy", "automatic"],
              "q": "A black-swan event hits while you are on a plane with no reliable connection for 6 hours. What pre-committed rules should already be running so the fund survives without you?",
-             "ans": "Pre-committed rules must already exist: max gross/net, max single-name, automatic reduction triggers, authority matrix for the risk officer or deputy CIO, and a short list of liquid hedges that can be executed without debate. If those rules are not written and tested, the fund is dependent on one person's presence."},
+             "ans": "Pre-committed rules must already exist: max gross/net, max single-name, automatic reduction triggers, authority matrix for the risk officer or deputy CIO, and a short list of liquid hedges that can be executed without debate. If those rules are not written and tested, the fund is dependent on one person’s presence."},
             {"id": "A8", "cat": "Black Swan", "keywords": ["gamma", "delta", "hedge", "margin", "buy back", "priority"],
              "q": "You wake up to a 9% overnight drop in a market where you have significant gamma short. Describe the sequence of risk-reducing actions and the order of priority.",
              "ans": "Priority: reduce gamma and delta risk before the next move. Buy back short options or hedge delta aggressively while liquidity still exists. Margin will rise; cash and financing must be secured early. Short-gamma books die from gaps, not from slow trends."},
-            {"id": "A9", "cat": "Black Swan", "keywords": ["circuit", "halt", "proxy", "futures", "cross-hedge", "basis"],
-             "q": "Cash equity markets hit a Level-2 circuit breaker and halt for 15 minutes while index futures continue sliding. Your book is long single-name equities. How do you manage the reopen risk?",
-             "ans": "Assess basis risk between halted cash names and live index futures. Do not panic-sell at market-on-open orders into an illiquid auction. Use liquid futures or correlated ETFs selectively only if net beta exceeds survival limits, and stagger limit orders for the reopen."},
-
-            # Category B – Liquidity & Counterparty
+            # Category B – Liquidity
             {"id": "B11", "cat": "Liquidity", "keywords": ["cash", "collateral", "reduce", "gross", "communicate", "alternative", "financing"],
-             "q": "Prime-broker margin terms tighten 30% with 24 hours' notice. Your gross exposure is already near the old limit. What is the ordered plan?",
+             "q": "Prime-broker margin terms tighten 30% with 24 hours’ notice. Your gross exposure is already near the old limit. What is the ordered plan?",
              "ans": "Immediate inventory of free cash and unencumbered collateral. Reduce gross to fit the new limits before the deadline. Communicate early with the PB. Parallel workstream: explore alternative financing so you are not hostage to one counterparty."},
             {"id": "B14", "cat": "Liquidity", "keywords": ["liquidity ladder", "raise cash", "early", "communicate", "protect", "fire-sale"],
-             "q": "Your fund's cash buffer is 4% of NAV. A large investor signals a possible 12% redemption in 20 days. Markets are illiquid. Plan the next 20 days.",
+             "q": "Your fund’s cash buffer is 4% of NAV. A large investor signals a possible 12% redemption in 20 days. Markets are illiquid. Plan the next 20 days.",
              "ans": "Build a daily liquidity ladder. Identify positions that can be exited with acceptable impact. Raise cash early rather than hoping markets improve. Communicate with the investor about timeline and process. Protect remaining LPs from fire-sale prices."},
             {"id": "B16", "cat": "Liquidity", "keywords": ["multi-day", "participation", "impact", "limit", "time"],
              "q": "A position that is 2% of NAV represents 40% of the average daily volume. You need to exit. Design the execution plan under stressed liquidity.",
-             "ans": "Multi-day, low-participation execution with strict limits. Accept that exit will take time and will have cost. Do not try to 'get it done today' unless survival requires it."},
-            {"id": "B18", "cat": "Liquidity", "keywords": ["prime broker", "haircut", "rehypothecation", "sweep", "counterparty", "treasury"],
-             "q": "Rumors swirl that one of your two prime brokers is facing severe liquidity stress and counterparties are pulling credit lines. Your excess cash and unencumbered Treasuries sit there. Action plan in the next 2 hours.",
-             "ans": "1. Immediately instruct sweeps/wires of all unencumbered free cash and excess collateral to your custodian or secondary PB.\n2. Novate or close derivative/CFD positions held at the stressed PB.\n3. Verify settlement queues so trades do not fail mid-transfer. Counterparty survival precedes P&L optimization."},
-            {"id": "B20", "cat": "Liquidity", "keywords": ["borrow", "recall", "squeeze", "cover", "partial", "cost"],
-             "q": "Your prime broker issues an immediate stock-borrow recall on 60% of a crowded short position that is already rallying 14% intraday. How do you execute the buy-in?",
-             "ans": "Confirm the exact recall deadline and check secondary PBs for alternative locate immediately. If no locate exists, begin disciplined VWAP/participation-capped covering right away—waiting until forced buy-in near the close guarantees maximum squeeze slippage."},
-
-            # Category C – Leverage & Margin
+             "ans": "Multi-day, low-participation execution with strict limits. Accept that exit will take time and will have cost. Do not try to “get it done today” unless survival requires it."},
+            # Category C – Leverage
             {"id": "C21", "cat": "Leverage", "keywords": ["confirm", "liquidity", "reduce", "communicate", "early", "margin"],
              "q": "You receive a margin call that requires $18m in cash or securities by close of business. You have $11m free cash. Sequence of actions.",
              "ans": "1. Confirm exact requirement and deadline with the broker.\n2. Identify fastest sources of liquidity (unencumbered collateral, liquid longs that can be sold).\n3. Reduce risk in parallel to lower future margin.\n4. Communicate early — silence is read as distress.\nNever wait until the last hour."},
@@ -623,24 +570,16 @@ Filter by category or jump to a random drill. Write your answer first, then reve
             {"id": "C25", "cat": "Leverage", "keywords": ["automatic", "rule", "discipline", "opportunity", "limit"],
              "q": "After a 9% fund drawdown, an internal rule requires automatic 25% risk reduction. A PM argues the opportunity set has never been better. How do you rule?",
              "ans": "Enforce the rule. Automatic risk-reduction rules exist to protect the franchise when emotions and narratives are strongest. The opportunity can be re-assessed after the mandatory de-risk. Selective suspension of rules destroys their value."},
-            {"id": "C28", "cat": "Leverage", "keywords": ["carry", "financing", "roll", "spread", "asymmetric", "bleed"],
-             "q": "You hold a 6x leveraged long CFD book in a sideways market while overnight financing spikes from 6% to 11.5% annualized. How do you recalculate thesis viability?",
-             "ans": "At 6x leverage and 11.5% financing, carry drag is ~69% on posted margin per year (~0.19% of margin daily). Unless expected alpha exceeds carry + volatility drag over your realistic holding window, cut leverage or switch to defined-risk options."},
-
-            # Category D – Psychology & Discipline
+            # Category D – Psychology
             {"id": "D31", "cat": "Psychology", "keywords": ["size", "risk", "thesis", "opportunity", "opportunity cost", "separate"],
              "q": "You have been wrong on a major macro view for six weeks. P&L is −4.5% on that theme. The data still support your original thesis. How do you decide whether to hold, cut or reverse?",
              "ans": "Separate the research question from the risk question. Ask: (1) Is the position size still appropriate for current volatility and fund-level drawdown? (2) Has the thesis been invalidated by new information or only by price? (3) What is the opportunity cost of capital locked in this idea? Size is usually the first thing to cut; the binary hold/cut decision comes after risk is under control."},
             {"id": "D34", "cat": "Psychology", "keywords": ["make back", "over-trade", "process", "rule", "revenge"],
-             "q": "After a sharp recovery day you feel the urge to 'make back' the remaining drawdown quickly. What process stops you from over-trading?",
-             "ans": "Pre-committed daily/weekly risk budgets and a rule that recovery periods still obey normal position-sizing. The urge to 'get back to even' is one of the most expensive psychological patterns. Process > P&L in the moment."},
+             "q": "After a sharp recovery day you feel the urge to “make back” the remaining drawdown quickly. What process stops you from over-trading?",
+             "ans": "Pre-committed daily/weekly risk budgets and a rule that recovery periods still obey normal position-sizing. The urge to “get back to even” is one of the most expensive psychological patterns. Process > P&L in the moment."},
             {"id": "D37", "cat": "Psychology", "keywords": ["stop", "rationalis", "fresh", "rule", "override"],
-             "q": "A position hits your pre-defined stop. You immediately invent a new reason why 'this time is different'. How do you catch and override that impulse?",
-             "ans": "Recognise the rationalisation pattern. Pre-commit to a rule: once a stop is hit, the position is closed or reduced first; any new thesis must be written up as a fresh trade with fresh risk allocation. The urge to 'explain away' a stop is one of the most expensive psychological patterns in markets."},
-            {"id": "D39", "cat": "Psychology", "keywords": ["winner", "complacency", "size", "peak", "trim", "budget"],
-             "q": "You are up +19% on the year after three consecutive winning months and feel invincible. Your junior PM proposes doubling position limits to press the hot hand. How do you respond?",
-             "ans": "Reject doubling limits. Peak equity after a winning streak is when overconfidence and crowded positioning peak. Keep risk units constant (or lock in partial gains) so one regime reversal cannot erase three months of compounding."},
-
+             "q": "A position hits your pre-defined stop. You immediately invent a new reason why “this time is different”. How do you catch and override that impulse?",
+             "ans": "Recognise the rationalisation pattern. Pre-commit to a rule: once a stop is hit, the position is closed or reduced first; any new thesis must be written up as a fresh trade with fresh risk allocation. The urge to “explain away” a stop is one of the most expensive psychological patterns in markets."},
             # Category E – Investor Communication
             {"id": "E41", "cat": "Investor Communication", "keywords": ["factual", "calm", "actions", "liquidity", "honest", "process"],
              "q": "The fund is down 8% month-to-date in a violent market. An important allocator calls asking for an update. What do you say and what do you not say?",
@@ -648,53 +587,17 @@ Filter by category or jump to a random drill. Write your answer first, then reve
             {"id": "E44", "cat": "Investor Communication", "keywords": ["honest", "drivers", "actions", "outlook", "process"],
              "q": "Your monthly letter is due in four days. Performance is poor and several positions look worse. Structure of an honest, professional letter.",
              "ans": "Open with the number. Explain the main drivers without excuses. Detail the risk actions already taken. Give a sober outlook and what would change the view. Close with process and discipline. Never hide the ball; allocators respect clarity under pressure."},
-            {"id": "E47", "cat": "Investor Communication", "keywords": ["gate", "fair", "equal", "liquidity", "communicate", "governance"],
-             "q": "Redemption requests reach 28% of NAV while 35% of your book is in illiquid credit. How do you decide between activating a fund-level gate vs. selling liquid assets first?",
-             "ans": "Never sell only liquid assets to pay early redeemers—that leaves remaining LPs stuck with an illiquid, toxic stub. Enforce pre-agreed gating or pro-rata side-pockets transparently so all LPs are treated equitably."},
-
-            # Category F – Macro, Commodities & FX Dislocations
-            {"id": "F51", "cat": "Macro & Commodities", "keywords": ["silver", "gold", "margin", "exchange", "volatility", "reduce", "spread"],
-             "q": "Silver (XAGUSD) surges 14% in 48 hours and futures exchanges hike initial margin requirements by 35% after the close. You are running a leveraged precious-metals relative-value book. Immediate actions?",
-             "ans": "1. Calculate the exact cash needed for the exchange margin hike before tomorrow's settlement.\n2. Trim leveraged XAGUSD/XAUUSD notional immediately—exchange margin hikes during parabolic spikes historically trigger forced liquidations and violent mean reversion.\n3. Verify cross-margin offsets between gold and silver."},
-            {"id": "F53", "cat": "Macro & Commodities", "keywords": ["intervention", "central bank", "slippage", "gap", "stop", "usd"],
-             "q": "A major central bank intervenes unannounced in FX markets, moving your currency pair 380 pips in 90 seconds and blowing right past your resting stop order. What is your protocol?",
-             "ans": "Do not freeze watching the unexecuted stop. Assess actual filled exposure immediately, check spread width before hitting market orders, hedge via liquid futures/options if spot spreads are 10x normal, and scale down to survive the second intervention wave."},
-            {"id": "F55", "cat": "Macro & Commodities", "keywords": ["yield", "curve", "duration", "basis", "deleverage", "repo"],
-             "q": "10-year Treasury yields jump 32 bps in a single session on a hot inflation print, causing a popular Treasury cash-futures basis trade to blow out. You run 12x leverage on the basis. What happens and what do you do?",
-             "ans": "Even though cash and futures converge at maturity, variation margin on futures is due daily in cash while repo haircuts widen. Cut gross notional immediately to preserve variation-margin liquidity rather than holding to maturity and getting liquidated mid-week."},
-            {"id": "F58", "cat": "Macro & Commodities", "keywords": ["oil", "supply", "stagflation", "equities", "hedge", "correlation"],
-             "q": "A Strait shipping blockade sends crude oil up 18% overnight while equities drop 5% and bond yields rise simultaneously (bonds fail to hedge stocks). How do you re-hedge a 60/40-style macro book?",
-             "ans": "Recognize the inflation/stagflation shock regime: bonds and equities are positively correlated. Cut duration exposure, reduce equity beta, and add energy/commodity or USD call spreads to protect against supply-driven inflation."},
-
-            # Category G – Capital Allocation & Deployment
-            {"id": "G61", "cat": "Capital Allocation", "keywords": ["size", "liquidity", "probability", "margin of safety"],
-             "q": "Forced selling has pushed a high-quality credit you know well to a price that implies a 35% probability of default. Your fundamental view is 8%. Sizing framework under residual liquidity risk.",
-             "ans": "Size for the residual liquidity and gap risk, not just the expected value. Use a smaller position than the pure fundamental edge would suggest, leave dry powder for further weakness, and define an explicit exit if liquidity deteriorates further."},
+            # Category G – Capital Allocation
             {"id": "G63", "cat": "Capital Allocation", "keywords": ["staged", "rules", "dry powder", "trigger", "reserve"],
              "q": "You have dry powder. Markets are dislocated but you cannot tell whether this is the bottom or the middle of a larger cascade. Decision rules for staged deployment.",
              "ans": "Use staged, rules-based deployment: e.g. 30% of dry powder now, 30% on a further X% decline or after stabilisation signals, remainder reserved. Never deploy 100% of cash at the first moment of dislocation. Explicitly write the triggers in advance so fear or FOMO does not dictate the pace."},
-            {"id": "G66", "cat": "Capital Allocation", "keywords": ["pod", "drawdown", "cut", "reallocate", "risk budget", "platform"],
-             "q": "In a 6-pod multi-strategy book, Pod A is down 7% (nearing its 8% hard stop) while Pod B is flat with high liquidity and strong signal opportunity. How do you allocate risk capital today?",
-             "ans": "Cut Pod A's risk limit automatically per platform rules—never give a distressed pod extra capital to 'win it back'. Hold excess capital in reserve until volatility stabilizes before reallocating incremental budget to Pod B."},
-
-            # Category H – Quant, Execution & Model Failure
-            {"id": "H71", "cat": "Quant & Execution", "keywords": ["alpha", "decay", "crowding", "slippage", "halt", "audit"],
-             "q": "Your intraday mean-reversion algorithm suddenly suffers 4 consecutive losing days with 3x higher slippage than backtested, though no macro headline occurred. Diagnose and act.",
-             "ans": "Suspect either a structural liquidity provider withdrawal, a rival predatory algo exploiting your order signature, or a silent data/feed latency drift. Throttle position size to 20% (or pause live execution), audit tick timestamps and fill slippage, and randomize execution intervals."},
-            {"id": "H74", "cat": "Quant & Execution", "keywords": ["fat finger", "kill switch", "reconcile", "flatten", "limit"],
-             "q": "A bug in your execution script sends 10x intended lot size in EURUSD during the Asian-London crossover. What is the exact 60-second response?",
-             "ans": "1. Trigger the master kill-switch to halt all automated order routing.\n2. Flatten the excess 9x unintended exposure immediately at market—never 'wait for a bounce' on an operational error.\n3. Reconcile net position across broker and internal ledger before investigating code."},
-            {"id": "H77", "cat": "Quant & Execution", "keywords": ["regime", "overfit", "out-of-sample", "drawdown", "decommission"],
-             "q": "A momentum factor model that performed brilliantly for 3 years loses 11% in 3 weeks as market leadership violently rotates. How do you distinguish normal factor drawdown from permanent alpha decay?",
-             "ans": "Compare current factor drawdown and cross-sectional dispersion against historical out-of-sample stress distributions. Scale risk down via volatility targeting while running shadow-book diagnostics; only decommission if structural market mechanics (e.g., fee changes, regulation) permanently broke the edge."},
-
-            # Category J – Integrated & Post-Crisis
+            {"id": "G61", "cat": "Capital Allocation", "keywords": ["size", "liquidity", "probability", "margin of safety"],
+             "q": "Forced selling has pushed a high-quality credit you know well to a price that implies a 35% probability of default. Your fundamental view is 8%. Sizing framework under residual liquidity risk.",
+             "ans": "Size for the residual liquidity and gap risk, not just the expected value. Use a smaller position than the pure fundamental edge would suggest, leave dry powder for further weakness, and define an explicit exit if liquidity deteriorates further."},
+            # Category J – Integrated / Post-Crisis
             {"id": "J96", "cat": "Integrated Crisis", "keywords": ["structure", "debate", "evidence", "process", "decide"],
-             "q": "After a severe drawdown the investment committee is split between 'de-risk completely and rebuild later' and 'this is the opportunity we have trained for'. How do you structure the debate and decide?",
+             "q": "After a severe drawdown the investment committee is split between “de-risk completely and rebuild later” and “this is the opportunity we have trained for”. How do you structure the debate and decide?",
              "ans": "Force both sides to quantify: remaining risk budget, liquidity, correlation assumptions, and what would falsify each view. Decide with a pre-agreed framework (e.g. risk budget first, then opportunity). Document the decision and the review triggers. Process legitimacy matters as much as the call itself."},
-            {"id": "J98", "cat": "Integrated Crisis", "keywords": ["survivor", "audit", "hedge", "cost", "tail", "review"],
-             "q": "You survived a major crash with only a −3.2% drawdown while peers lost −25%. Your team wants to celebrate and drop expensive tail hedges to boost returns. What do you do?",
-             "ans": "Conduct a rigorous post-mortem: separate genuine risk skill from lucky positioning. Monetize appreciated tail hedges systematically, but keep a permanent baseline tail-risk budget—dropping hedges right after a crisis leaves you naked for the aftershocks."},
             {"id": "J100", "cat": "Post-Crisis", "keywords": ["transparent", "letter", "counterpart", "after-action", "culture", "consistency"],
              "q": "Post-crisis: the fund has survived with capital intact but reputation is bruised. 90-day plan for restoring confidence with investors, counterparties and the team.",
              "ans": "1. Investors: transparent letter + calls explaining what happened, what was done, and what has changed in process/limits.\n2. Counterparties: proactive updates on liquidity and risk; strengthen key relationships.\n3. Team: after-action review focused on learning (not blame), recognition of disciplined behaviour, and reset of risk culture.\nConsistency over the next 90 days matters more than any single presentation."},
@@ -721,43 +624,28 @@ Filter by category or jump to a random drill. Write your answer first, then reve
         if "show_answer" not in st.session_state:
             st.session_state.show_answer = False
 
-        cats = ["All Categories"] + sorted(list(set(t["cat"] for t in TRAINING)))
-        sel_cat = st.selectbox("Filter Scenarios by Category", cats, key="train_cat_filter")
-        filtered_training = TRAINING if sel_cat == "All Categories" else [t for t in TRAINING if t["cat"] == sel_cat]
-
-        if st.session_state.training_idx >= len(filtered_training):
-            st.session_state.training_idx = 0
-
         idx = st.session_state.training_idx
-        item = filtered_training[idx]
+        item = TRAINING[idx]
 
-        top_bar1, top_bar2 = st.columns([3, 1])
-        with top_bar1:
-            st.markdown(f"**Category:** {item['cat']}  |  **Scenario {idx+1} of {len(filtered_training)}** (ID: `{item['id']}`)")
-        with top_bar2:
-            if st.button("🎲 Random Scenario", use_container_width=True):
-                st.session_state.training_idx = int(np.random.randint(0, len(filtered_training)))
-                st.session_state.show_answer = False
-                st.rerun()
-
+        st.markdown(f"**Category:** {item['cat']}  |  **Scenario {idx+1} of {len(TRAINING)}**")
         st.info(item["q"])
 
-        user_ans = st.text_area("Write your decision / answer here (process, order of actions, numbers where possible):",
+        user_ans = st.text_area("Write your decision / answer here (process, order of actions, numbers where possible):", 
                                 height=180, key=f"ans_{item['id']}")
 
         col1, col2, col3 = st.columns(3)
         with col1:
-            if st.button("Submit & Show Teaching Notes", type="primary", use_container_width=True):
+            if st.button("Submit & Show Teaching Notes", type="primary"):
                 st.session_state.training_answers[item["id"]] = user_ans
                 st.session_state.show_answer = True
                 st.rerun()
         with col2:
-            if st.button("← Previous", use_container_width=True) and idx > 0:
+            if st.button("← Previous") and idx > 0:
                 st.session_state.training_idx -= 1
                 st.session_state.show_answer = False
                 st.rerun()
         with col3:
-            if st.button("Next →", use_container_width=True) and idx < len(filtered_training) - 1:
+            if st.button("Next →") and idx < len(TRAINING)-1:
                 st.session_state.training_idx += 1
                 st.session_state.show_answer = False
                 st.rerun()
@@ -771,26 +659,640 @@ Filter by category or jump to a random drill. Write your answer first, then reve
             st.markdown(item["ans"])
             st.caption("These notes illustrate core principles. They are not the only correct path — they show the thinking that consistently separates funds that survive from those that do not.")
 
-        st.progress((idx + 1) / len(filtered_training))
-        st.caption(f"Total Completed Scenarios Across Bank: {len(st.session_state.training_answers)} / {len(TRAINING)}")
+        st.progress((idx + 1) / len(TRAINING))
+        st.caption(f"Completed answers: {len(st.session_state.training_answers)} / {len(TRAINING)}")
 
-    # ========== HARD MODE (EXPANDED MULTI-CAMPAIGN SIMULATION) ==========
+    # ========== HARD MODE (original simulation) ==========
     else:
-        st.subheader("Hard Mode – Live Multi-Asset Crisis Simulation")
-        st.caption("Survive escalating market dislocations across equities, precious metals, FX, sovereign debt, and prime-broker shocks.")
+        st.subheader("Hard Mode – Live Simulation")
+        st.caption("Survive 10 rounds of escalating chaos. Decisions under rising stress.")
 
         SCENARIOS = [
-            {"name": "Quiet Before the Storm", "desc": "Realized volatility hits multi-year lows. Prime brokers offer cheap leverage; everyone is short VIX.", "base_move": 0.015, "vol": 0.06, "pressure": 10,
-             "lesson": "Low volatility is often the most dangerous time. Complacency breeds oversized leverage."},
-            {"name": "Sudden Liquidity Evaporation", "desc": "Bid-ask spreads explode 8x across cash and CFD books. Exiting now incurs heavy slippage.", "base_move": -0.06, "vol": 0.20, "pressure": 35,
+            {"name": "Quiet Before the Storm", "desc": "Markets are calm... almost too calm.", "base_move": 0.015, "vol": 0.06, "pressure": 10,
+             "lesson": "Low volatility is often the most dangerous time. Complacency kills."},
+            {"name": "Sudden Liquidity Evaporation", "desc": "Bid-ask spreads explode. Exiting now costs extra.", "base_move": -0.06, "vol": 0.20, "pressure": 35,
              "lesson": "Always size for the exit, not the entry. Liquidity is a coward."},
-            {"name": "Coordinated Risk-Off Sell-Off", "desc": "Equities, crypto, and high-beta FX fall in lockstep. Cross-asset correlations spike to 0.96.", "base_move": -0.11, "vol": 0.22, "pressure": 45,
-             "lesson": "Diversification fails exactly when you need it most."},
-            {"name": "FOMO Parabolic Melt-Up", "desc": "Short squeeze + retail frenzy sends prices parabolic. Allocators ask why you aren't 100% long.", "base_move": 0.13, "vol": 0.18, "pressure": 40,
+            {"name": "Coordinated Sell-Off", "desc": "All risk assets fall together. Correlations → 1.0.", "base_move": -0.11, "vol": 0.22, "pressure": 45,
+             "lesson": "Diversification fails exactly when you need it."},
+            {"name": "FOMO Melt-Up", "desc": "Parabolic move higher. Everyone shouts 'this time is different'.", "base_move": 0.13, "vol": 0.18, "pressure": 40,
              "lesson": "The strongest urge to increase risk comes at the worst possible time."},
-            {"name": "Hawkish Central Bank Shock", "desc": "Surprise 75 bps hike + QT acceleration. Real yields surge; growth and metals gap down.", "base_move": -0.09, "vol": 0.19, "pressure": 50,
-             "lesson": "Macro policy shocks hit fastest. Position sizing is your only real defense."},
-            {"name": "Overnight Financing & Repo Spike", "desc": "Funding markets seize. Overnight long carry triples while leveraged longs bleed daily.", "base_move": -0.03, "vol": 0.14, "pressure": 35,
-             "lesson": "Financing is a silent killer in sideways or stressed markets."},
-            {"name": "Silver & Commodity Margin Hike", "desc": "Precious metals swing 15% intraday; exchanges hike initial margin 35% overnight, triggering forced liquidations.", "base_move": -0.14, "vol": 0.27, "pressure": 65,
-             "lesson": "Exchange margin hikes turn profitable trades into forced liquidations if cash buffers are thin."},
+            {"name": "Central Bank Surprise", "desc": "Unexpected hawkish shift. Growth names gap down.", "base_move": -0.09, "vol": 0.19, "pressure": 50,
+             "lesson": "Macro shocks hit fastest. Position sizing is your only real defense."},
+            {"name": "Financing Rate Spike", "desc": "Overnight rates jump. Leveraged longs bleed daily.", "base_move": -0.03, "vol": 0.14, "pressure": 30,
+             "lesson": "Financing is a silent killer in sideways markets."},
+            {"name": "Cascade Liquidations", "desc": "Forced selling creates a vicious feedback loop.", "base_move": -0.16, "vol": 0.28, "pressure": 70,
+             "lesson": "When others are forced to sell, your leverage becomes their problem too."},
+            {"name": "Dead Cat Bounce", "desc": "Sharp rally after pain. Looks like the bottom... maybe.", "base_move": 0.07, "vol": 0.21, "pressure": 55,
+             "lesson": "Revenge trading and 'getting back to even' are extremely expensive."},
+            {"name": "Black Swan Event", "desc": "True tail event. Moves that 'could never happen'.", "base_move": -0.22, "vol": 0.45, "pressure": 90,
+             "lesson": "You cannot fully hedge tail risk. Smaller size is the only reliable protection."},
+            {"name": "The Reckoning", "desc": "Final test. One more mistake can end the pod.", "base_move": -0.04, "vol": 0.25, "pressure": 80,
+             "lesson": "Surviving is the ultimate skill. Capital preservation compounds forever."}
+        ]
+
+        if not game["active"]:
+            st.markdown("""
+            ### Hard Mode – Decision Making Under Pressure
+            Manage a **$1,000,000** pod for **10 rounds**.
+
+            Every round you decide:
+            - Capital Deployment (0–100%)
+            - Leverage (1x–12x)
+            - Hedge Level (0–50%)
+            - Risk Stance (Stay Disciplined / Increase Risk / De-risk)
+
+        **Scoring prioritizes process over outcome.**  
+        Revenge trading, FOMO and ignoring drawdowns are heavily punished.
+        """)
+        if st.button("🔥 Start Hard Mode Challenge", type="primary", use_container_width=True):
+            st.session_state.game = {
+                "active": True, "round": 0, "capital": 1_000_000.0,
+                "history": [], "max_rounds": 10, "peak": 1_000_000.0,
+                "stress": 0, "consecutive_losses": 0, "process_score": 0
+            }
+            st.rerun()
+        else:
+            round_num = game["round"]
+            st.subheader(f"Round {round_num + 1} of {game['max_rounds']}  |  Stress: {game['stress']}/100")
+            st.progress(min(game["stress"] / 100, 1.0))
+
+            c1, c2, c3 = st.columns(3)
+            c1.metric("Pod Capital", f"${game['capital']:,.0f}")
+            c2.metric("Peak Capital", f"${game['peak']:,.0f}")
+            dd = (game["capital"] - game["peak"]) / game["peak"] if game["peak"] > 0 else 0
+            c3.metric("Current Drawdown", f"{dd*100:.1f}%")
+
+        if round_num >= game["max_rounds"] or game["capital"] < 400_000:
+            total_return = (game["capital"] / 1_000_000 - 1) * 100
+            max_dd = 0.0
+            peak = 1_000_000.0
+            for h in game["history"]:
+                peak = max(peak, h["capital_after"])
+                dd = (h["capital_after"] - peak) / peak
+                max_dd = min(max_dd, dd)
+
+            outcome_score = total_return * 8 - abs(max_dd) * 120
+            final_score = outcome_score + game.get("process_score", 0)
+            if game["capital"] < 550_000:
+                final_score -= 80
+            if game["capital"] < 400_000:
+                final_score = min(final_score, -50)
+
+            st.success("🏁 Challenge Finished")
+            m1, m2, m3, m4 = st.columns(4)
+            m1.metric("Final Capital", f"${game['capital']:,.0f}")
+            m2.metric("Total Return", f"{total_return:+.1f}%")
+            m3.metric("Max Drawdown", f"{max_dd*100:.1f}%")
+            m4.metric("Final Score", f"{final_score:.0f}")
+
+            if final_score > 100:
+                st.balloons()
+                st.markdown("### 🏆 Elite Risk Manager")
+            elif final_score > 40:
+                st.markdown("### 👍 Competent – Keep refining process")
+            else:
+                st.markdown("### 💥 Hard lesson. Review decisions below.")
+
+            st.markdown("### Decision Review")
+            for h in game["history"]:
+                with st.expander(f"Round {h['round']}: {h['scenario']} → {h['pnl_pct']*100:+.1f}%"):
+                    st.write(f"Deploy {h['deploy']*100:.0f}% | Leverage {h['leverage']:.1f}x | Hedge {h['hedge']*100:.0f}%")
+                    st.write(f"Market: {h['market_move']*100:+.1f}%")
+                    st.info(h["lesson"])
+                    if h.get("process_note"):
+                        st.warning(h["process_note"])
+
+            if st.button("Play Again"):
+                st.session_state.game["active"] = False
+                st.rerun()
+        else:
+            scenario = SCENARIOS[round_num]
+            vol_mult = 1.0 + (round_num * 0.06)
+            actual_move = scenario["base_move"] + np.random.normal(0, scenario["vol"] * vol_mult * 0.45)
+            actual_move = float(np.clip(actual_move, -0.35, 0.28))
+            game["stress"] = min(100, scenario["pressure"] + game["consecutive_losses"] * 8 + round_num * 3)
+
+            if scenario["pressure"] >= 60:
+                st.error(f"**SCENARIO: {scenario['name']}**")
+            else:
+                st.warning(f"**SCENARIO: {scenario['name']}**")
+            st.write(scenario["desc"])
+            st.caption(f"Psychological stress: {game['stress']}/100")
+
+            st.markdown("### Make Your Decisions")
+            col1, col2 = st.columns(2)
+            with col1:
+                deploy_pct = st.slider("Capital to Deploy", 0, 100, 40, key=f"dep_{round_num}") / 100
+                lev = st.slider("Leverage", 1.0, 12.0, 2.0, 0.5, key=f"lev_{round_num}")
+            with col2:
+                hedge = st.slider("Hedge Protection (%)", 0, 50, 10, key=f"hedge_{round_num}") / 100
+                stance = st.selectbox("Risk Stance",
+                                      ["Stay Disciplined", "Increase Risk (FOMO/Revenge)", "De-risk Aggressively"],
+                                      key=f"stance_{round_num}")
+
+            exposure = deploy_pct * lev
+            st.metric("Net Exposure (after hedge)", f"{exposure * (1-hedge)*100:.0f}%")
+            hedge_cost = exposure * hedge * 0.015
+
+            if st.button("🔒 LOCK IN DECISION", type="primary", use_container_width=True):
+                net_exposure = exposure * (1 - hedge)
+                pnl_pct = actual_move * net_exposure - hedge_cost
+                if lev >= 4:
+                    pnl_pct -= 0.0015 * lev
+
+                process_note = ""
+                process_points = 0
+                if net_exposure > 3.5 and actual_move < -0.09:
+                    pnl_pct *= 1.15
+                    process_note += "Forced deleveraging amplified losses. "
+                    process_points -= 15
+                elif net_exposure < 1.8 and abs(actual_move) > 0.10:
+                    process_points += 8
+                    process_note += "Good restraint in extreme conditions. "
+
+                if stance == "Stay Disciplined":
+                    process_points += 12
+                elif stance == "Increase Risk (FOMO/Revenge)" and game["consecutive_losses"] > 0:
+                    process_points -= 20
+                    process_note += "Revenge trading detected. "
+                elif stance == "De-risk Aggressively" and game["capital"] > game["peak"] * 0.92:
+                    process_points += 5
+
+                current_dd = (game["capital"] - game["peak"]) / game["peak"]
+                if current_dd < -0.12 and deploy_pct > 0.6:
+                    process_points -= 12
+                    process_note += "Increased risk while already in deep drawdown. "
+
+                new_capital = max(game["capital"] * (1 + pnl_pct), 50_000)
+                if pnl_pct < 0:
+                    game["consecutive_losses"] += 1
+                else:
+                    game["consecutive_losses"] = 0
+
+                game["history"].append({
+                    "round": round_num + 1, "scenario": scenario["name"],
+                    "deploy": deploy_pct, "leverage": lev, "hedge": hedge, "stance": stance,
+                    "market_move": actual_move, "pnl_pct": pnl_pct,
+                    "capital_after": new_capital, "lesson": scenario["lesson"],
+                    "process_note": process_note
+                })
+                game["capital"] = new_capital
+                game["peak"] = max(game["peak"], new_capital)
+                game["process_score"] = game.get("process_score", 0) + process_points
+                game["round"] += 1
+                st.session_state.game = game
+                st.rerun()
+
+            if game["history"]:
+                last = game["history"][-1]
+                st.markdown("---")
+                st.markdown(f"**Previous:** {last['scenario']} → Market {last['market_move']*100:+.1f}% → P&L {last['pnl_pct']*100:+.1f}%")
+                st.info(last["lesson"])
+                if last.get("process_note"):
+                    st.warning(last["process_note"])
+
+# -------------------- LESSONS --------------------
+with tabs[6]:
+    st.header("📚 Hedge Fund Knowledge Base")
+    st.caption("Hedge fund structure, strategies & operations + OpenStax finance principles")
+
+    # ========== HEDGE FUND KNOWLEDGE HUB ==========
+    st.subheader("Hedge Fund Knowledge Hub")
+    st.markdown("Deep practical knowledge — structure, strategies, operations, failure modes, and the mindset required to survive and compound.")
+
+    with st.expander("1. What is a Hedge Fund? (Origins & Reality)", expanded=True):
+        st.markdown("""
+A **hedge fund** is a private, lightly regulated investment vehicle that pools capital from sophisticated investors and seeks **absolute returns** — positive performance regardless of whether markets are rising or falling.
+
+**Historical root:** Alfred Winslow Jones (1949) created the first recognisable hedge fund by combining long stock positions with short positions to “hedge” market risk, while using leverage and charging a performance fee. The structure proved powerful because it aligned the manager’s incentives with returns and allowed flexibility that mutual funds could not match.
+
+**Modern reality is broader:**
+- Many funds are no longer “hedged” in the classic sense; they may run significant net exposure.
+- Strategies range from pure market-neutral quant to highly directional global macro.
+- The industry is dominated by multi-strategy platforms, large quant firms, and specialist credit/event funds.
+- Barriers to entry are high: institutional investors demand track record, operational infrastructure, independent administration, and robust risk systems.
+
+**Core economic difference vs long-only:**  
+A long-only manager’s job is largely to decide *what* to own. A hedge-fund manager must also decide *how much* risk to take, *when* to take it, *what to short or hedge*, and *how to finance* the book — while surviving periods when the edge is not working.
+        """)
+
+    with st.expander("2. Legal Structure, Capital & Key Parties"):
+        st.markdown("""
+**Typical architecture:**
+- **Management Company / GP** — employs the team, owns the IP, earns fees
+- **Fund entity** (often a limited partnership or offshore company) — holds the assets
+- **Master-Feeder** structures are common: onshore and offshore feeders invest into a single master fund for operational efficiency
+- **Separate managed accounts** and **funds-of-one** are increasingly used by large allocators who want transparency and control
+
+**Critical external parties:**
+- **Prime Broker** — the single most important counterparty for most funds. Provides margin financing, stock borrow, custody, reporting, and capital introductions. Concentration risk with one PB is dangerous.
+- **Administrator** — calculates official NAV, processes subscriptions/redemptions, and provides independent books and records. Investors treat a reputable administrator as non-negotiable.
+- **Auditor** — annual audit; material control findings can destroy fundraising ability.
+- **Legal counsel & Directors** — especially important for offshore funds and governance.
+
+**Capital structure realities:**
+- Lock-ups, gates, side-pockets, and notice periods exist to match asset liquidity with liability liquidity.
+- A fund that offers generous liquidity on illiquid assets is structurally fragile.
+        """)
+
+    with st.expander("3. How Hedge Funds Make Money (Economics)"):
+        st.markdown("""
+**Revenue model:**
+- **Management fee**: usually 1–2% of assets under management (AUM) per year — pays the lights and base salaries
+- **Performance fee**: typically 15–20% of profits above a high-water mark (and sometimes a hurdle rate)
+- **High-water mark**: the fund must recover previous losses before earning new performance fees on that capital
+
+**Costs that matter:**
+- Prime-broker financing & stock-borrow costs
+- Trading commissions and market impact
+- Operational costs (admin, audit, legal, technology, compliance)
+- Research and data
+
+Net returns to LPs = Gross trading P&L − financing − fees − expenses.
+        """)
+
+    with st.expander("4. Major Strategy Families (Deep Dive)"):
+        st.markdown("""
+**Equity Long/Short**  
+The classic form. Managers express fundamental or quantitative views by owning stocks they like and shorting stocks they dislike. Critical variables: net exposure, gross exposure, factor bets (value, growth, momentum, quality), sector concentration, and short-borrow availability. Many “long/short” books are in practice net-long and rely on stock selection alpha to beat the market after fees.
+
+**Global Macro**  
+Bets on the big picture — interest rates, currencies, commodities, equity indices, and cross-asset relationships. Can be discretionary (strong views, concentrated) or systematic (rules-based, diversified). Success depends on correctly anticipating policy and economic regime shifts, and on rigorous risk sizing because macro moves can be violent.
+
+**Event-Driven**  
+Returns driven by corporate events: mergers (merger arbitrage), spin-offs, restructurings, distressed debt, activism. The edge is often informational and analytical — understanding deal probability, timing, and residual risks (break risk, regulatory risk, financing risk).
+
+**Relative Value & Arbitrage**  
+Attempts to isolate mispricings while hedging directional market risk. Includes convertible arbitrage, fixed-income relative value, statistical arbitrage, and volatility strategies. These strategies often use significant leverage; when the “spread” widens instead of converges, losses can escalate quickly (classic LTCM-style risk).
+
+**Quant / Systematic**  
+Rules-based strategies driven by data, signals, and models. Ranges from medium-frequency factor investing to high-frequency market-making. Capacity, overcrowding, and regime change are constant threats. The best quant firms treat research, data quality, and execution as core competencies equal to the signals themselves.
+
+**Multi-Strategy Platforms**  
+Firms that allocate capital to many independent pods or strategy teams under centralised risk management and financing. The platform provides permanent capital, infrastructure, and risk oversight; the pods compete for capital. This model has attracted enormous AUM because it can smooth returns and retain talent, but it creates its own risks (correlation across pods in a crisis, key-man risk at the platform level, and the challenge of allocating capital fairly).
+
+**Credit & Distressed**  
+Focus on corporate bonds, loans, structured products, and distressed situations. Requires deep legal, capital-structure, and operational analysis. Liquidity can disappear exactly when you need it; sizing and financing are critical.
+        """)
+
+    with st.expander("5. Leverage, Shorting & Financing"):
+        st.markdown("""
+Hedge funds routinely use:
+- **Margin / prime-broker leverage**
+- **Short selling** (stock borrow)
+- **Derivatives** (futures, options, swaps, CFDs, total-return swaps)
+- **Repo and securities financing**
+
+**Critical realities:**
+- Financing costs (especially for longs) and stock-borrow costs (for shorts) are real P&L items
+- Margin terms can tighten suddenly in stress — this is why free cash and unencumbered collateral matter
+- Gross and net exposure, plus beta and factor exposures, are watched daily
+- A strategy that looks great on a back-test can be destroyed by financing drag or borrow recalls
+
+This simulator deliberately models asymmetric CFD financing and margin calls so you feel these realities.
+        """)
+
+    with st.expander("6. Risk Management Practices (How Professionals Actually Think)"):
+        st.markdown("""
+Risk management in a real fund is multi-layered and deliberately boring until it is not.
+
+**Position level**  
+Every idea has a maximum size, a thesis, a list of what would invalidate it, and an exit plan. Liquidity is treated as a first-class constraint: “How many days to get out under stressed volume?” matters more than the spreadsheet Sharpe.
+
+**Book / Portfolio level**  
+Gross exposure, net exposure, beta, sector and factor concentrations are monitored continuously. Stress tests and scenario analysis (historical and hypothetical) are run regularly. Correlation is assumed to rise in crises; diversification is never taken for granted.
+
+**Fund level**  
+Hard and soft drawdown limits, leverage caps, and liquidity buckets exist. Redemption terms are designed to match the liquidity of the assets. Counterparty exposure (especially prime-broker concentration) is actively managed.
+
+**Process over prediction**  
+The best risk cultures treat pre-committed rules as more reliable than the manager’s real-time judgment under stress. Automatic de-risking triggers, authority matrices when the CIO is unavailable, and independent risk officers with real power are features, not bureaucracy.
+
+**What actually kills funds**  
+- Leverage + sudden margin or financing changes  
+- Illiquid positions sized as if they were liquid  
+- Crowded trades exiting simultaneously  
+- Abandoning rules after a losing streak  
+- Ignoring financing and borrow costs  
+
+The Crisis Manager and Decision Training Bank exist to make these realities visceral.
+        """)
+
+    with st.expander("7. Operations, Liquidity & Redemptions"):
+        st.markdown("""
+**Liquidity management** is existential:
+- Investor redemption terms (monthly, quarterly, gates, side-pockets, notice periods)
+- Asset liquidity vs liability liquidity mismatch is a classic killer
+- In a crisis, the ability to raise cash without destroying value separates survivors from failures
+
+**Key operational functions:**
+- Trade execution and best execution
+- Middle office (confirmations, settlements)
+- Fund accounting and independent NAV
+- Compliance and regulatory reporting
+- Cybersecurity and business continuity
+
+Many historically famous blow-ups (LTCM, Archegos, etc.) combined high leverage, concentrated positions, and inadequate liquidity or margin planning.
+        """)
+
+    with st.expander("8. Performance Measurement & Investor Reporting"):
+        st.markdown("""
+Investors care about:
+- **Absolute return** and consistency
+- **Sharpe / Sortino / Calmar** ratios
+- Maximum drawdown and recovery time
+- Correlation to equity markets and other hedge funds
+- Alpha vs simple factor exposures
+- Transparency and operational quality
+
+Monthly letters, risk reports, and annual audits are standard. In a drawdown, clear, honest, process-focused communication is more valuable than optimistic narratives.
+        """)
+
+    with st.expander("9. Common Failure Modes"):
+        st.markdown("""
+Recurring ways funds get into serious trouble:
+1. Excessive leverage + sudden margin tightening
+2. Illiquid positions sized as if they were liquid
+3. Crowded trades that all try to exit at once
+4. Style drift or abandoning risk limits after a losing streak
+5. Overconfidence after a strong run → larger size at the worst time
+6. Ignoring financing and borrow costs
+7. Key-person dependency with no pre-committed rules
+8. Poor investor communication that destroys trust even if capital survives
+
+Survivorship bias is strong in the industry — many of the best-sounding strategies have large graveyards.
+        """)
+
+    with st.expander("10. Mindset & Reasoning of a Hedge Fund Manager", expanded=True):
+        st.markdown("""
+This is the most important section. Technical knowledge is necessary but not sufficient. The enduring edge is **how you think and decide under uncertainty and pressure**.
+
+**Core mental models**
+
+1. **Survival first, returns second**  
+   Capital that is still alive can compound. Capital that is gone cannot. Every decision is filtered through “Does this keep us in the game?”
+
+2. **Process > Outcome**  
+   A good decision can lose money; a bad decision can make money. Evaluate the quality of the reasoning, the sizing, the risk controls, and the information used — not just the P&L of the last trade. Over a career, process compounds; outcome noise does not.
+
+3. **Pre-commitment beats willpower**  
+   In a crisis your brain will rationalise. Write the rules when you are calm (max size, stop discipline, de-risk triggers, authority when offline). Then obey them when you are not calm.
+
+4. **Size is the real risk control**  
+   Thesis quality matters, but position size determines whether being wrong is painful or fatal. Most professionals would rather be right at the wrong size than wrong at the right size? No — they would rather be roughly right at a size that lets them stay alive.
+
+5. **Liquidity is a coward**  
+   It disappears when you need it most. Always ask: “If I have to exit in a hostile market, who is on the other side and at what price?”
+
+6. **Correlations go to 1 in a crisis**  
+   Diversification that only works in calm markets is not diversification. Stress assumptions should include “everything moves together.”
+
+7. **Financing and borrow are P&L items**  
+   A trade that looks great on price action can be destroyed by carry and financing. Know the all-in cost of holding.
+
+8. **Honesty under pressure**  
+   With yourself first (is the thesis intact or am I attached?), then with partners and investors. Trust is the only asset that compounds faster than capital and can be destroyed faster than any position.
+
+**Daily / weekly reasoning habits of strong managers**
+- What is my current risk (gross, net, factor, liquidity)?
+- What would have to be true for my largest positions to be wrong?
+- Where is the financing and margin picture heading?
+- What is the market regime, and is my playbook still appropriate?
+- What am I not seeing because of recent P&L?
+
+**In a fast crisis the order of thinking is usually:**
+1. Can we fund and margin the book overnight/through the week?
+2. What is the fastest way to reduce irreversible risk?
+3. What information do we actually need before acting further?
+4. Only then: is there opportunity?
+
+The Decision Training Bank and Hard Mode in this app are designed to force exactly this order of reasoning under time pressure and emotional load.
+        """)
+
+    with st.expander("11. Practical Takeaways for This Simulator"):
+        st.markdown("""
+When you trade inside this terminal, deliberately practise the professional mindset:
+
+- Size positions so that a normal adverse move is painful but survivable
+- Respect financing costs on leveraged longs
+- Keep a real cash / margin buffer
+- Treat correlation spikes and liquidity evaporation as base cases in stress, not tails
+- Judge yourself on process quality (order of actions, respect for rules, honest assessment) more than on any single P&L outcome
+- Use the Decision Training Bank and Hard Mode repeatedly — the goal is to make the correct sequence of thinking automatic
+
+The simulator is not about “beating the market.” It is about internalising the habits that keep capital alive long enough for skill and edge to compound.
+        """)
+
+    st.markdown("---")
+    st.subheader("OpenStax Principles of Finance – Chapter Knowledge")
+
+    # ----- Full Book Access -----
+    st.markdown("""
+**Full Official Textbook (Free)**  
+- Web version: [openstax.org/details/books/principles-finance](https://openstax.org/details/books/principles-finance)  
+- Free PDF available on the same page (CC BY-NC-SA 4.0)
+    """)
+
+    with st.expander("What this terminal simulates", expanded=True):
+        st.markdown("""
+This is a **multi-strategy hedge fund style simulator**:
+- **Spot / Physical book** → Real ownership of stocks & crypto (full capital outlay)
+- **CFD book** → Leveraged long & short, margin-based synthetic exposure
+- Different overnight financing rates for Long vs Short CFDs
+- Automatic margin-call position reduction
+- Full trade & financing history
+- **Crisis Manager Hard Mode** for decision training under pressure
+        """)
+
+    with st.expander("Chapter 1 – Introduction to Finance"):
+        st.markdown("""
+Finance is the study of managing, moving, and raising money. It centers on the **risk–return trade-off**.
+
+Three main areas:
+1. **Business Finance** – working capital management, capital budgeting, capital structure
+2. **Investments** – building and managing portfolios of securities
+3. **Financial Markets & Institutions** – the system that moves capital between savers and users
+
+Key idea: Investors are risk-averse. Higher expected returns require accepting higher risk.
+        """)
+
+    with st.expander("Chapters 7–9 – Time Value of Money"):
+        st.markdown("""
+A dollar today is worth more than a dollar in the future because of:
+- Earning potential (interest / returns)
+- Inflation
+- Risk of not receiving the future cash flow
+
+Core tools:
+- Future Value & Present Value of single sums
+- Ordinary annuities and annuities due
+- Uneven cash flow streams
+- NPV and IRR for investment decisions
+
+These concepts underpin position sizing, performance evaluation, and every discounting calculation used in professional finance.
+        """)
+
+    with st.expander("Chapter 10 – Bonds & Bond Valuation"):
+        st.markdown("""
+Bonds are fixed-income securities. Key features: face value, coupon rate, maturity, and yield to maturity (YTM).
+
+Bond price moves **inversely** with interest rates.  
+Main risks: interest-rate risk, default (credit) risk, reinvestment risk, and call risk.
+
+Understanding duration and yield curves is essential for any fixed-income or multi-asset portfolio.
+        """)
+
+    with st.expander("Chapter 11 – Stocks & Stock Valuation"):
+        st.markdown("""
+Common stock represents ownership. Valuation approaches include:
+- Dividend Discount Models (zero-growth, constant-growth, multi-stage)
+- Preferred stock valuation (essentially a perpetuity)
+- Relative valuation (multiples)
+
+Intrinsic value vs market price is the foundation of active investment decisions.
+        """)
+
+    with st.expander("Chapter 12 – Historical Performance of Markets"):
+        st.markdown("""
+Long-term data show:
+- Equities have delivered higher average returns than bonds or cash
+- Higher returns come with higher volatility
+- Inflation significantly erodes purchasing power over long periods
+
+This historical perspective helps set realistic return expectations and risk budgets.
+        """)
+
+    with st.expander("Chapter 15 – Risk & Return / Portfolio Theory"):
+        st.markdown(r"""
+**Diversification** reduces unsystematic (firm-specific) risk.  
+**Systematic risk** (market risk) cannot be diversified away.
+
+Key measures:
+- Standard deviation → total risk
+- Beta → systematic risk
+- Correlation → how assets move together
+
+**CAPM** formula for required return:
+
+$$R_e = R_f + \beta \times (R_m - R_f)$$
+
+Portfolio construction is about maximizing return per unit of risk taken.
+        """)
+
+    with st.expander("Chapter 16 – Capital Budgeting"):
+        st.markdown("""
+Companies (and traders) decide which projects/trades to accept using:
+- Net Present Value (NPV) – preferred method
+- Internal Rate of Return (IRR)
+- Payback period (simple but flawed)
+- Profitability index
+
+Rule: Accept projects/trades with positive NPV when evaluated at the appropriate risk-adjusted discount rate.
+        """)
+
+    with st.expander("Chapter 17 – How Firms Raise Capital / Cost of Capital"):
+        st.markdown("""
+Firms raise capital through debt, equity, and hybrid securities.  
+The **Weighted Average Cost of Capital (WACC)** is the blended cost of that financing.
+
+Leverage amplifies both returns and risk. Too much debt increases the probability of financial distress.
+
+In this simulator, CFD financing rates play a similar role to the cost of leverage.
+        """)
+
+    with st.expander("Chapter 18–19 – Forecasting & Working Capital"):
+        st.markdown("""
+Financial forecasting starts with sales projections and builds pro-forma statements.  
+Working capital management (cash, receivables, inventory, payables) keeps the firm liquid and efficient.
+
+In trading terms: cash and margin management are the working-capital equivalent for a fund.
+        """)
+
+    with st.expander("Chapter 20 – Risk Management"):
+        st.markdown("""
+Risk management is the process of identifying, measuring, and mitigating uncertainty.
+
+Tools include:
+- Diversification
+- Hedging with futures, forwards, options, and swaps
+- Position sizing and stop-loss rules
+- Stress testing and scenario analysis
+
+The Crisis Manager game in this app deliberately trains the decision-making side of risk management under pressure.
+        """)
+
+    with st.expander("Practical Hedge-Fund Rules (Synthesized)"):
+        st.markdown(f"""
+1. Risk only **0.5–2%** of equity on any single idea  
+2. Maintain a real free-cash / margin buffer  
+3. Size positions for the exit, not just the entry  
+4. Respect financing costs — especially on leveraged longs  
+5. Correlations rise in crises — true diversification is harder than it looks  
+6. Process > Outcome: judge decisions by quality, not just result  
+
+Current simulator financing rates:  
+- Long CFD: **{settings['cfd_long_rate']*100:.1f}%**  
+- Short CFD: **{settings['cfd_short_rate']*100:.1f}%**
+        """)
+
+    with st.expander("Attribution & License"):
+        st.markdown("""
+Educational summaries in this tab are adapted from:
+
+**OpenStax Principles of Finance**  
+Senior Contributing Authors: Julie Dahlquist (Texas Christian University) and Rainford Knight (Florida Atlantic University)  
+© Rice University / OpenStax  
+
+Licensed under **Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)**.
+
+Full original textbook (free):  
+https://openstax.org/details/books/principles-finance
+
+This simulator is an independent educational project and is **not** affiliated with or endorsed by OpenStax or Rice University.
+        """)
+
+# -------------------- SETTINGS & EXPORT --------------------
+with tabs[7]:
+    st.subheader("Settings")
+    settings["max_position_pct"] = st.slider("Max Position Size (% of equity)", 5, 50, int(settings["max_position_pct"]*100)) / 100
+    settings["default_risk_pct"] = st.slider("Default Risk per Trade (%)", 0.25, 3.0, float(settings["default_risk_pct"]*100), 0.25) / 100
+    settings["margin_call_threshold"] = st.slider("Margin Call Free-Cash Threshold", 0.05, 0.40, float(settings.get("margin_call_threshold", 0.15)), 0.05)
+
+    st.markdown("### CFD Financing Rates (Annualized)")
+    c1, c2 = st.columns(2)
+    with c1:
+        settings["cfd_long_rate"] = st.number_input("Long CFD Rate (%)", value=float(settings.get("cfd_long_rate", 0.085)*100), step=0.25) / 100
+    with c2:
+        settings["cfd_short_rate"] = st.number_input("Short CFD Rate (%)", value=float(settings.get("cfd_short_rate", -0.015)*100), step=0.25) / 100
+
+    if st.button("💾 Save Settings", type="primary"):
+        state["settings"] = settings
+        save_state(state)
+        st.success("Settings saved")
+
+    st.markdown("---")
+    st.subheader("Export Data")
+    col_a, col_b, col_c = st.columns(3)
+    with col_a:
+        if state["trade_history"]:
+            st.download_button("📥 Trade Journal", pd.DataFrame(state["trade_history"]).to_csv(index=False),
+                               "trade_journal.csv", "text/csv", use_container_width=True)
+    with col_b:
+        if state.get("financing_history"):
+            st.download_button("📥 Financing Log", pd.DataFrame(state["financing_history"]).to_csv(index=False),
+                               "financing_history.csv", "text/csv", use_container_width=True)
+    with col_c:
+        summary = {
+            "Starting Capital": STARTING_CAPITAL,
+            "Current Equity": current_equity,
+            "Total Return %": round(pnl_pct, 2),
+            "Realized P&L": state.get("realized_pnl", 0),
+            "Financing Paid": state.get("financing_paid", 0),
+            "Open Positions": len(state["positions"]),
+            "Total Trades": len(state["trade_history"])
+        }
+        st.download_button("📥 Performance Summary", pd.DataFrame([summary]).to_csv(index=False),
+                           "performance_summary.csv", "text/csv", use_container_width=True)
+
+st.markdown("---")
+st.caption("Educational multi-asset hedge fund simulator • Spot + CFD • Asymmetric financing • Margin protection • Crisis Manager Hard Mode • Not financial advice")
