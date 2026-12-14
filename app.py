@@ -731,7 +731,7 @@ def execute_order(state, symbol, side, qty, price, pos_type="SPOT", leverage=1.0
 # SIDEBAR
 # ============================================================
 st.sidebar.markdown("## 🏦 HF Terminal Pro")
-st.sidebar.caption("Spot · CFD · Financing · Crisis Training")
+st.sidebar.caption("Purple · Black · Blue")
 
 current_equity = portfolio_value(state)
 pnl = current_equity - STARTING_CAPITAL
@@ -750,31 +750,19 @@ if st.session_state.get("margin_call_triggered"):
     st.sidebar.error("⚠️ MARGIN CALL – Positions reduced")
 
 st.sidebar.markdown("---")
-st.sidebar.subheader("⚡ Place Order")
+st.sidebar.markdown("### Navigate")
+st.sidebar.markdown("""
+Use the **top tabs** on the main screen:
 
-trade_symbol = st.sidebar.text_input("Symbol", "AAPL").upper()
-trade_side = st.sidebar.radio("Side", ["BUY", "SELL"], horizontal=True)
-trade_qty = st.sidebar.number_input("Quantity", min_value=0.0001, value=10.0, format="%.4f")
-pos_type = st.sidebar.selectbox("Position Type", ["SPOT (Cash / Physical)", "CFD (Leveraged)"])
-leverage = 1.0
-if "CFD" in pos_type:
-    leverage = st.sidebar.slider("Leverage", 1.0, 20.0, 5.0, 0.5)
-    st.sidebar.caption(f"Long rate: {settings['cfd_long_rate']*100:.1f}% | Short rate: {settings['cfd_short_rate']*100:.1f}%")
-
-if st.sidebar.button("Submit Order", type="primary", use_container_width=True):
-    q = get_quote(trade_symbol)
-    if not q:
-        st.sidebar.error("Could not fetch price")
-    else:
-        ptype = "CFD" if "CFD" in pos_type else "SPOT"
-        success, msg = execute_order(state, trade_symbol, trade_side, trade_qty, q["price"], ptype, leverage)
-        if success:
-            save_state(state)
-            st.sidebar.success(msg)
-            st.rerun()
-        else:
-            st.sidebar.error(msg)
-
+- 📊 **Dashboard** — opening hub + trading deck  
+- 💼 **Positions** — Spot & CFD books  
+- 📜 **Financing History**  
+- 📈 **Performance**  
+- 🧮 **Position Sizer**  
+- 🎮 **Crisis Manager** — Hard Mode · Training · QNT  
+- 📚 **Lessons** — knowledge & mindset  
+- ⚙️ **Settings & Export**
+""")
 st.sidebar.markdown("---")
 st.sidebar.caption("SQLite database stores every trade, position, financing event & training answer.")
 if state.get("last_saved"):
@@ -805,8 +793,10 @@ tabs = st.tabs([
     "⚙️ Settings & Export"
 ])
 
-# -------------------- DASHBOARD --------------------
+# -------------------- DASHBOARD (OPENING HUB) --------------------
 with tabs[0]:
+    st.markdown("### Command Center")
+    st.caption("Opening hub — portfolio snapshot, every module, and the trading deck in one place.")
     c1, c2, c3, c4 = st.columns(4)
     c1.metric("Total Equity", f"${current_equity:,.0f}")
     c2.metric("Cash", f"${state['cash']:,.0f}")
@@ -817,6 +807,74 @@ with tabs[0]:
         st.info(f"Overnight financing applied: **${financing_today:+,.2f}**")
     if st.session_state.get("margin_call_triggered"):
         st.error("Margin call triggered — some CFD positions were automatically reduced.")
+
+    st.markdown("#### All Modules")
+    m1, m2, m3, m4 = st.columns(4)
+    with m1:
+        st.markdown("**📊 Dashboard**  \nThis hub · equity snapshot")
+        st.markdown("**💼 Positions**  \nSpot & CFD books, live P&L")
+    with m2:
+        st.markdown("**📜 Financing History**  \nLong/short CFD carry log")
+        st.markdown("**📈 Performance**  \nEquity curve & stats")
+    with m3:
+        st.markdown("**🧮 Position Sizer**  \nRisk-based sizing")
+        st.markdown("**🎮 Crisis Manager**  \nUnlimited sim · reasoning grades · QNT")
+    with m4:
+        st.markdown("**📚 Lessons**  \nHF knowledge & crisis mindset")
+        st.markdown("**⚙️ Settings & Export**  \nRates, limits, CSV export · SQLite memory")
+
+    st.markdown("---")
+    st.markdown("### ⚡ Trading Deck")
+    st.caption("Trade from the opening screen. Spot or CFD · live quotes · every order saved to the database.")
+
+    td1, td2, td3, td4 = st.columns([1.2, 1, 1, 1.2])
+    with td1:
+        trade_symbol = st.text_input("Symbol", "AAPL", key="deck_symbol").upper()
+    with td2:
+        trade_side = st.radio("Side", ["BUY", "SELL"], horizontal=True, key="deck_side")
+    with td3:
+        trade_qty = st.number_input("Quantity", min_value=0.0001, value=10.0, format="%.4f", key="deck_qty")
+    with td4:
+        pos_type = st.selectbox("Position Type", ["SPOT (Cash / Physical)", "CFD (Leveraged)"], key="deck_type")
+
+    leverage = 1.0
+    q_preview = get_quote(trade_symbol)
+    prev1, prev2, prev3 = st.columns(3)
+    with prev1:
+        if q_preview:
+            st.metric("Last Price", f"${q_preview['price']:,.4f}")
+        else:
+            st.metric("Last Price", "—")
+    with prev2:
+        if "CFD" in pos_type:
+            leverage = st.slider("Leverage", 1.0, 20.0, 5.0, 0.5, key="deck_lev")
+            st.caption(f"Long {settings['cfd_long_rate']*100:.1f}% · Short {settings['cfd_short_rate']*100:.1f}%")
+        else:
+            st.caption("Spot uses full cash · no leverage")
+    with prev3:
+        if q_preview:
+            notional = trade_qty * q_preview["price"]
+            if "CFD" in pos_type:
+                st.metric("Margin Required", f"${notional/leverage:,.0f}")
+            else:
+                st.metric("Cash Required", f"${notional:,.0f}")
+
+    if st.button("Submit Order", type="primary", key="deck_submit"):
+        q = get_quote(trade_symbol)
+        if not q:
+            st.error("Could not fetch price — check symbol.")
+        else:
+            ptype = "CFD" if "CFD" in pos_type else "SPOT"
+            success, msg = execute_order(state, trade_symbol, trade_side, trade_qty, q["price"], ptype, leverage)
+            if success:
+                save_state(state)
+                st.success(msg)
+                st.rerun()
+            else:
+                st.error(msg)
+
+    st.markdown("---")
+    st.markdown("### Portfolio Snapshot")
 
     if len(state["equity_curve"]) > 2:
         eq_df = pd.DataFrame(state["equity_curve"])
@@ -1388,7 +1446,19 @@ Write your answer first, then reveal the professional teaching notes.
                 good_restraint = sum(1 for h in hist if "Good restraint" in h.get("process_note", ""))
                 deep_dd_risk = sum(1 for h in hist if "deep drawdown" in h.get("process_note", ""))
 
+                avg_reason = np.mean([h.get("reason_score", 0) for h in hist]) if hist else 0
+                weak_reason = sum(1 for h in hist if h.get("reason_score", 0) < 1)
+                strong_reason = sum(1 for h in hist if h.get("reason_score", 0) >= 3)
+                all_rectify = []
+                for h in hist:
+                    all_rectify.extend(h.get("rectify", []))
+
                 notes.append(f"**Rounds played:** {len(hist)}. Average deploy {avg_deploy*100:.0f}%, average leverage {avg_lev:.1f}x.")
+                notes.append(f"**Reasoning quality:** average keyword depth {avg_reason:.1f}/5 · strong rounds {strong_reason} · weak rounds {weak_reason}.")
+                if weak_reason:
+                    notes.append("**Reasoning gap:** Several rounds lacked risk/survival/process language. Train yourself to write the hierarchy *before* touching size.")
+                if strong_reason and weak_reason == 0:
+                    notes.append("**Reasoning strength:** Consistently multi-dimensional reasoning — maintain that standard under higher stress.")
                 if avg_lev >= 5:
                     notes.append("**Leverage:** Your average leverage was high. In real crises, financing and gap risk punish high leverage first. Practice surviving with lower leverage before scaling.")
                 elif avg_lev <= 2.5:
@@ -1407,17 +1477,29 @@ Write your answer first, then reveal the professional teaching notes.
                     notes.append("**Process vs outcome:** You finished up on P&L but process score was weak. Lucky outcomes that reward bad process are dangerous — they teach the wrong lesson.")
                 if total_return < 0 and game.get("process_score", 0) > 20:
                     notes.append("**Process vs outcome:** Capital was down but process score was solid. That is a successful training run — you practiced correct behaviour under fire.")
+                if all_rectify:
+                    notes.append("**Top corrections from this run:**")
+                    for item in list(dict.fromkeys(all_rectify))[:6]:
+                        notes.append(f"→ {item}")
                 notes.append("**Crisis hierarchy to memorise:** (1) Can we fund/margin the book? (2) Cut irreversible risk. (3) Communicate facts. (4) Only then hunt opportunity.")
-                notes.append("**Next practice focus:** Run another simulation and deliberately obey one rule the whole time (e.g. max 2x leverage, or mandatory de-risk after any −8% round).")
+                notes.append("**Next practice focus:** Run another unlimited simulation; force every reasoning box to name survival + size + the rule you are following.")
 
             for n in notes:
                 st.markdown(f"- {n}")
 
-            st.markdown("### Round-by-Round Decision Review")
+            st.markdown("### Round-by-Round Decision Review (with reasoning grade)")
             for h in hist:
-                with st.expander(f"Round {h['round']}: {h['scenario']} → {h['pnl_pct']*100:+.1f}%"):
+                with st.expander(f"Round {h['round']}: {h['scenario']} → {h['pnl_pct']*100:+.1f}% · reason {h.get('reason_score',0)}/5"):
                     st.write(f"Deploy {h['deploy']*100:.0f}% | Leverage {h['leverage']:.1f}x | Hedge {h['hedge']*100:.0f}% | Stance: {h.get('stance','')}")
                     st.write(f"Market: {h['market_move']*100:+.1f}%")
+                    if h.get("reasoning"):
+                        st.markdown(f"**Your reasoning:** {h['reasoning']}")
+                    for fb in h.get("reasoning_feedback", []):
+                        st.markdown(f"- {fb}")
+                    if h.get("rectify"):
+                        st.error("Rectify")
+                        for r in h["rectify"]:
+                            st.markdown(f"- {r}")
                     st.info(h["lesson"])
                     if h.get("process_note"):
                         st.warning(h["process_note"])
@@ -1465,7 +1547,20 @@ Write your answer first, then reveal the professional teaching notes.
             st.metric("Net Exposure (after hedge)", f"{exposure * (1-hedge)*100:.0f}%")
             hedge_cost = exposure * hedge * 0.015
 
-            if st.button("🔒 LOCK IN DECISION", type="primary", use_container_width=True):
+            st.markdown("### Why this decision? (required)")
+            st.caption("State your reasoning *before* you lock in. Good answers mention risk, survival, size, liquidity, or process — not just direction.")
+            reasoning = st.text_area(
+                "Entry / applied reasoning",
+                height=110,
+                placeholder="Example: Stress is elevated and we are in drawdown, so I am cutting deploy and leverage to protect margin and avoid forced selling. Opportunity comes after survival.",
+                key=f"reason_{round_num}"
+            )
+
+            lock_disabled = len((reasoning or "").strip()) < 25
+            if lock_disabled:
+                st.warning("Write at least a short reasoning (≈25+ characters) before locking the decision.")
+
+            if st.button("🔒 LOCK IN DECISION", type="primary", use_container_width=True, disabled=lock_disabled):
                 net_exposure = exposure * (1 - hedge)
                 pnl_pct = actual_move * net_exposure - hedge_cost
                 if lev >= 4:
@@ -1473,10 +1568,44 @@ Write your answer first, then reveal the professional teaching notes.
 
                 process_note = ""
                 process_points = 0
+                rectify = []
+                reasoning_feedback = []
+                rlow = (reasoning or "").lower()
+
+                # --- Reasoning quality assessment ---
+                reason_keywords = {
+                    "survival": ["surviv", "margin", "fund the book", "cash", "blow", "ruin"],
+                    "risk_size": ["size", "expos", "leverage", "deploy", "risk budget", "drawdown"],
+                    "liquidity": ["liquid", "exit", "gap", "slippage", "financing", "borrow"],
+                    "process": ["rule", "pre-commit", "discipline", "process", "playbook", "limit"],
+                    "regime": ["stress", "correlation", "crisis", "volatil", "regime", "panic"],
+                }
+                hits = {k: any(w in rlow for w in words) for k, words in reason_keywords.items()}
+                reason_score = sum(hits.values())
+                if reason_score >= 3:
+                    process_points += 15
+                    reasoning_feedback.append("Strong reasoning: you addressed multiple professional dimensions (risk/survival/process).")
+                elif reason_score >= 1:
+                    process_points += 5
+                    reasoning_feedback.append("Partial reasoning: some risk language present — go deeper on survival hierarchy and size next time.")
+                else:
+                    process_points -= 10
+                    reasoning_feedback.append("Weak reasoning: little focus on risk, size, liquidity, or process. Directional stories without risk control are not enough.")
+                    rectify.append("Before each lock-in, explicitly answer: What can kill the book? What size keeps us alive? What rule am I following?")
+
+                if hits.get("survival"):
+                    process_points += 3
+                if game["stress"] >= 55 and not (hits.get("survival") or hits.get("risk_size")):
+                    process_points -= 8
+                    reasoning_feedback.append("High-stress scenario but reasoning barely mentioned survival or size — mismatch.")
+                    rectify.append("In high stress, first sentence should be about margin/cash/net exposure, not about 'buying the dip'.")
+
+                # --- Outcome / stance process checks ---
                 if net_exposure > 3.5 and actual_move < -0.09:
                     pnl_pct *= 1.15
                     process_note += "Forced deleveraging amplified losses. "
                     process_points -= 15
+                    rectify.append("Cap net exposure in violent regimes; hedge or cut beta before the move, not after.")
                 elif net_exposure < 1.8 and abs(actual_move) > 0.10:
                     process_points += 8
                     process_note += "Good restraint in extreme conditions. "
@@ -1486,6 +1615,7 @@ Write your answer first, then reveal the professional teaching notes.
                 elif stance == "Increase Risk (FOMO/Revenge)" and game["consecutive_losses"] > 0:
                     process_points -= 20
                     process_note += "Revenge trading detected. "
+                    rectify.append("After losses, mandatory discipline stance for the next round — no size increases to 'win it back'.")
                 elif stance == "De-risk Aggressively" and game["capital"] > game["peak"] * 0.92:
                     process_points += 5
 
@@ -1493,6 +1623,16 @@ Write your answer first, then reveal the professional teaching notes.
                 if current_dd < -0.12 and deploy_pct > 0.6:
                     process_points -= 12
                     process_note += "Increased risk while already in deep drawdown. "
+                    rectify.append("When DD < −12%, default to lower deploy — recover the right to take risk first.")
+
+                # Align reasoning with action
+                if stance == "Increase Risk (FOMO/Revenge)" and (hits.get("survival") or hits.get("process")):
+                    reasoning_feedback.append("Your words mentioned survival/process but your stance increased risk — actions and reasoning conflicted.")
+                    process_points -= 8
+                    rectify.append("Make stance match the written reasoning. Inconsistency is a red flag in real risk reviews.")
+                if stance == "De-risk Aggressively" and deploy_pct > 0.7 and lev >= 4:
+                    reasoning_feedback.append("Stance says de-risk but deploy/leverage still high — incomplete application.")
+                    rectify.append("De-risk means lower deploy *and* leverage, not only a label.")
 
                 new_capital = max(game["capital"] * (1 + pnl_pct), 50_000)
                 if pnl_pct < 0:
@@ -1505,7 +1645,11 @@ Write your answer first, then reveal the professional teaching notes.
                     "deploy": deploy_pct, "leverage": lev, "hedge": hedge, "stance": stance,
                     "market_move": actual_move, "pnl_pct": pnl_pct,
                     "capital_after": new_capital, "lesson": scenario["lesson"],
-                    "process_note": process_note
+                    "process_note": process_note,
+                    "reasoning": reasoning.strip(),
+                    "reasoning_feedback": reasoning_feedback,
+                    "rectify": rectify,
+                    "reason_score": reason_score,
                 })
                 game["capital"] = new_capital
                 game["peak"] = max(game["peak"], new_capital)
@@ -1521,6 +1665,16 @@ Write your answer first, then reveal the professional teaching notes.
                 st.info(last["lesson"])
                 if last.get("process_note"):
                     st.warning(last["process_note"])
+                if last.get("reasoning"):
+                    st.markdown(f"**Your reasoning was:** _{last['reasoning'][:300]}{'…' if len(last['reasoning'])>300 else ''}_")
+                for fb in last.get("reasoning_feedback", []):
+                    st.markdown(f"- {fb}")
+                if last.get("rectify"):
+                    st.error("**Where you went wrong / what to rectify**")
+                    for r in last["rectify"]:
+                        st.markdown(f"- {r}")
+                elif last.get("reason_score", 0) >= 3 and not last.get("process_note"):
+                    st.success("Reasoning and process aligned well this round — repeat that standard.")
 
 # -------------------- LESSONS --------------------
 with tabs[6]:
