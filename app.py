@@ -1640,62 +1640,422 @@ Survivorship bias is strong in the industry — many of the best-sounding strate
 
     with st.expander("10. Mindset & Reasoning of a Hedge Fund Manager", expanded=True):
         st.markdown("""
-This is the most important section. Technical knowledge is necessary but not sufficient. The enduring edge is **how you think and decide under uncertainty and pressure**.
+Technical skill is necessary but not sufficient. The enduring edge is **how you think and decide under uncertainty and pressure**.
 
 **Core mental models**
 
-1. **Survival first, returns second**  
-   Capital that is still alive can compound. Capital that is gone cannot. Every decision is filtered through “Does this keep us in the game?”
+1. **Survival first, returns second** — Dead capital cannot compound. Filter every decision through: “Does this keep us in the game?”
+2. **Process > Outcome** — Good decisions can lose money; bad decisions can make money. Judge reasoning, sizing, and risk controls — not the last trade’s P&L.
+3. **Pre-commitment beats willpower** — Write rules when calm (max size, stops, de-risk triggers). Obey them when not calm.
+4. **Size is the real risk control** — Thesis quality matters; size decides whether being wrong is painful or fatal.
+5. **Liquidity is a coward** — It vanishes when needed. Always ask who is on the other side of your exit and at what price.
+6. **Correlations go to 1 in a crisis** — Calm-market diversification is not real diversification.
+7. **Financing and borrow are P&L** — Carry can destroy a trade that looks good on price alone.
+8. **Honesty under pressure** — With yourself first, then with partners and investors. Trust compounds faster than capital and dies faster than any position.
 
-2. **Process > Outcome**  
-   A good decision can lose money; a bad decision can make money. Evaluate the quality of the reasoning, the sizing, the risk controls, and the information used — not just the P&L of the last trade. Over a career, process compounds; outcome noise does not.
-
-3. **Pre-commitment beats willpower**  
-   In a crisis your brain will rationalise. Write the rules when you are calm (max size, stop discipline, de-risk triggers, authority when offline). Then obey them when you are not calm.
-
-4. **Size is the real risk control**  
-   Thesis quality matters, but position size determines whether being wrong is painful or fatal. Most professionals would rather be right at the wrong size than wrong at the right size? No — they would rather be roughly right at a size that lets them stay alive.
-
-5. **Liquidity is a coward**  
-   It disappears when you need it most. Always ask: “If I have to exit in a hostile market, who is on the other side and at what price?”
-
-6. **Correlations go to 1 in a crisis**  
-   Diversification that only works in calm markets is not diversification. Stress assumptions should include “everything moves together.”
-
-7. **Financing and borrow are P&L items**  
-   A trade that looks great on price action can be destroyed by carry and financing. Know the all-in cost of holding.
-
-8. **Honesty under pressure**  
-   With yourself first (is the thesis intact or am I attached?), then with partners and investors. Trust is the only asset that compounds faster than capital and can be destroyed faster than any position.
-
-**Daily / weekly reasoning habits of strong managers**
-- What is my current risk (gross, net, factor, liquidity)?
-- What would have to be true for my largest positions to be wrong?
-- Where is the financing and margin picture heading?
-- What is the market regime, and is my playbook still appropriate?
-- What am I not seeing because of recent P&L?
-
-**In a fast crisis the order of thinking is usually:**
-1. Can we fund and margin the book overnight/through the week?
-2. What is the fastest way to reduce irreversible risk?
-3. What information do we actually need before acting further?
-4. Only then: is there opportunity?
-
-The Decision Training Bank and Hard Mode in this app are designed to force exactly this order of reasoning under time pressure and emotional load.
+**How a professional thinks (default stance)**
+- Start from risk, not from the story of the trade
+- Prefer reversible decisions when information is incomplete
+- Update beliefs when evidence changes; do not update size only when P&L hurts
+- Treat calm markets as the exception; design for stress
+- Ask “what is priced in?” before “what do I believe?”
+- Separate forecasting (what might happen) from decision policy (what I will do if it happens)
         """)
 
-    with st.expander("11. Practical Takeaways for This Simulator"):
+    with st.expander("10b. Crisis Mentality — How to Think When Markets Break", expanded=True):
         st.markdown("""
-When you trade inside this terminal, deliberately practise the professional mindset:
+Crisis is not “more of the same.” It is a different regime: liquidity drops, correlations spike, financing tightens, and your brain’s threat system starts driving decisions.
 
-- Size positions so that a normal adverse move is painful but survivable
-- Respect financing costs on leveraged longs
-- Keep a real cash / margin buffer
-- Treat correlation spikes and liquidity evaporation as base cases in stress, not tails
-- Judge yourself on process quality (order of actions, respect for rules, honest assessment) more than on any single P&L outcome
-- Use the Decision Training Bank and Hard Mode repeatedly — the goal is to make the correct sequence of thinking automatic
+**The mentality you need**
 
-The simulator is not about “beating the market.” It is about internalising the habits that keep capital alive long enough for skill and edge to compound.
+1. **Slow the decision rate**  
+   Speed is required for *execution of a plan*, not for inventing a new plan under adrenaline. Use pre-written playbooks.
+
+2. **Survival hierarchy (memorise)**  
+   - Can we fund / margin the book for the next open / week?  
+   - What risk can kill us permanently (gap risk, margin call, single-name hole)?  
+   - Cut that first.  
+   - Only then optimise.
+
+3. **Accept incomplete information**  
+   You will never have the full picture in real time. Decide with ranges and scenarios, not false certainty.
+
+4. **Emotion is data, not a driver**  
+   Fear, anger, shame, and FOMO will appear. Notice them, name them, and route the decision back through the checklist. Do not trade to relieve the feeling.
+
+5. **Humility without paralysis**  
+   You can be wrong and still act. Reduce size, hedge, or exit — those are actions. Freezing or doubling down to “prove” the thesis are the failure modes.
+
+6. **Protect decision quality**  
+   Sleep, food, and short breaks matter. Exhausted managers make permanent capital errors.
+
+**Internal script during a crash**
+- “What is the irreversible risk right now?”
+- “What does the pre-committed rule say?”
+- “Who needs to know, and what is the factual update?”
+- “What will I wish I had done when I review this in a week?”
+
+**What not to do in a crisis**
+- Average down without a fresh risk budget
+- Increase leverage to “recover faster”
+- Hide problems from risk / partners / investors
+- Abandon process because “this time is different”
+- Search for opportunity before survival is secured
+        """)
+
+    with st.expander("10c. Step-by-Step Thinking Protocols"):
+        st.markdown("""
+Use these protocols until they become automatic.
+
+---
+
+**Protocol A — Before any new risk**
+1. Write the thesis in one or two sentences  
+2. Write the invalidation (price, event, or time)  
+3. Compute max loss in $ and % of equity  
+4. Check liquidity (days to exit under stress)  
+5. Check portfolio impact (beta, sector, factor, correlation to existing book)  
+6. Check financing / borrow / carry  
+7. Only then: size the position inside the risk budget  
+
+If any step fails, pass on the trade.
+
+---
+
+**Protocol B — When a position is going against you**
+1. Is the thesis broken, or only the mark-to-market?  
+2. Is the size still appropriate for *current* volatility and fund drawdown?  
+3. Are you holding because of analysis — or because of ego / sunk cost?  
+4. If size is too large: reduce first, think second  
+5. Log the decision and the reason while it is fresh  
+
+---
+
+**Protocol C — First 30–60 minutes of a market shock**
+1. Snapshot: cash, margin, gross, net, top concentrations, overnight gaps  
+2. Secure financing / margin (communicate with PB if needed)  
+3. Reduce systemic beta risk (index hedges / liquid futures) before fine-tuning single names  
+4. Address illiquid or halted positions with a contingency plan  
+5. Team alignment: who does what, next check-in time  
+6. Opportunity search only after steps 1–5 are stable  
+
+---
+
+**Protocol D — End-of-day review (10 minutes)**
+1. What did I decide today and why?  
+2. Which bias tried to show up?  
+3. Did I follow pre-committed rules?  
+4. What is the one risk I am carrying overnight that I must respect?  
+
+---
+
+**Protocol E — After a large win or large loss**
+1. Mandatory pause before changing risk  
+2. Re-run position sizes using the *rules*, not the emotion  
+3. Ask: is the edge still the same, or did regime change?  
+4. Write one process lesson regardless of P&L sign  
+        """)
+
+    with st.expander("10d. Mental Models Library for Managers"):
+        st.markdown("""
+Carry these models; apply the right one at the right time.
+
+| Model | Use when | Core idea |
+|-------|----------|-----------|
+| **Expected value** | Every trade | Probability-weighted outcomes; size to EV and ruin constraint |
+| **Base rates** | Forecasting | Start from historical frequencies; adjust only with real evidence |
+| **Bayesian updating** | New information | Prior → evidence → posterior; don’t ignore base rates |
+| **Margin of safety** | Valuation / credit | Demand a buffer for being wrong |
+| **Path dependence** | Drawdowns & leverage | Sequence of returns + leverage can kill even positive-EV strategies |
+| **Liquidity cycle** | Stress | Assets are liquid until they are not; size for the exit |
+| **Reflexivity** | Crowded markets | Prices change the fundamentals and behaviour that drive prices |
+| **Optionality** | Uncertainty | Prefer positions with limited downside and open upside when cheap |
+| **Kelly / fractional Kelly** | Sizing | Edge and odds drive optimal bet size; never full Kelly in practice |
+| **Second-order effects** | Macro / policy | What happens after the first reaction? |
+| **Inversion** | Risk | “How do we fail?” then avoid those paths |
+| **Red team / devil’s advocate** | Conviction positions | Force the strongest counter-argument before adding risk |
+
+**Training tip:** Pick one model per week and consciously apply it to every decision in the simulator and in the Decision Training Bank.
+        """)
+
+    with st.expander("10e. Building a Crisis-Ready Character"):
+        st.markdown("""
+Skills can be taught quickly. Character under pressure is trained slowly.
+
+**Traits that separate long-term survivors**
+- **Discipline** — rules hold when feelings don’t  
+- **Intellectual honesty** — ability to say “I was wrong” without collapse  
+- **Emotional regulation** — feel fear without being ruled by it  
+- **Responsibility** — own outcomes without toxic self-blame or external blame  
+- **Patience** — willingness to wait for the right risk/reward  
+- **Courage** — willingness to act (cut, hedge, or enter) when the process demands it  
+- **Stewardship** — treat LP capital as more sacred than ego  
+
+**Daily / weekly practices that build that character**
+- Written pre-commitments reviewed every Monday  
+- Decision journal graded on *process*, not P&L  
+- One deliberate “do nothing” when FOMO is high  
+- One deliberate cut when a rule is hit, even if the story still sounds good  
+- After-action review after every material stress event  
+- Physical health baseline (sleep, exercise) — decision quality is physiological  
+
+**Identity shift**  
+Amateur identity: “I need to be right.”  
+Professional identity: “I need to follow a process that keeps capital alive and compounds edge over time.”
+
+When identity is process-based, a losing trade is information. When identity is ego-based, a losing trade is a threat — and threats produce the worst trading behaviour.
+        """)
+
+    with st.expander("12. Cognitive Biases That Destroy P&L"):
+        st.markdown("""
+Hedge fund managers are not immune to bias — they build systems to contain it.
+
+| Bias | How it shows up | Counter-measure |
+|------|-----------------|-----------------|
+| **Loss aversion / disposition effect** | Cut winners early, hold losers hoping to “get back to even” | Pre-defined stops and targets; journal why you exit |
+| **Anchoring** | Stuck on entry price or old thesis | Re-underwrite the position as if seeing it for the first time |
+| **Confirmation bias** | Only seek data that supports the view | Assign a devil’s advocate; list what would falsify the thesis |
+| **Overconfidence** | Size up after a winning streak | Risk budgets fixed in advance; ignore recent P&L when sizing |
+| **Recency bias** | Overweight the last month’s regime | Maintain base-rate and multi-year stress scenarios |
+| **Sunk cost** | “We’ve already lost 3% — can’t exit now” | Evaluate only forward expected value and risk |
+| **FOMO** | Chase moves already extended | Require a fresh thesis and risk slot; no “me too” trades |
+| **Revenge trading** | Increase risk after a loss to “make it back” | Mandatory cool-down; daily loss limits |
+| **Narrative fallacy** | Beautiful story substitutes for edge | Demand quantified edge, catalysts, and invalidation points |
+| **Herding** | Comfort in crowded consensus | Track positioning; ask who is left to buy/sell |
+
+**Training habit:** After every meaningful P&L day, write one sentence: “Which bias almost (or did) influence me today?”
+        """)
+
+    with st.expander("13. Decision Framework Under Uncertainty"):
+        st.markdown("""
+Professionals rarely “know” what happens next. They structure decisions.
+
+**Before entering a trade**
+1. What is the explicit thesis (1–3 sentences)?
+2. What is the edge — information, analysis, or behavioural?
+3. What is the invalidation level or condition?
+4. What is the max loss in dollars and % of equity if wrong?
+5. How liquid is the exit under stress (days/ADV)?
+6. How does this change portfolio beta, sector, and factor exposure?
+7. What is the all-in cost of holding (financing, borrow, theta)?
+
+**While in the trade**
+- Has new information changed the thesis, or only the price?
+- Is position size still appropriate for current volatility?
+- Are financing/margin conditions stable?
+
+**Crisis sequence (memorise this order)**
+1. Can we fund and margin the book through the stress window?
+2. What is the fastest way to cut irreversible risk?
+3. What information do we need before further action?
+4. Only then: is there opportunity?
+
+**Kelly-inspired intuition (not literal Kelly)**  
+Bet more when edge is high and odds are favourable; bet less (or nothing) when edge is unclear. Never bet a size that risks ruin. Most practitioners use fractional Kelly or fixed fractional risk (e.g. 0.5–1.5% of equity per idea).
+        """)
+
+    with st.expander("14. Portfolio Construction Philosophy"):
+        st.markdown("""
+**Risk budgeting, not idea collection**  
+Capital and risk are scarce. Every position must earn its slot.
+
+**Gross vs net**  
+- Gross exposure ≈ total long % + total short % (activity / leverage)  
+- Net exposure ≈ long % − short % (directional bet)  
+A book can be market-neutral (low net) but still blow up on high gross if spreads widen.
+
+**Diversification that matters**  
+- Across uncorrelated return drivers, not just names  
+- Assume correlations rise in crises  
+- Concentration: many funds limit single-name risk to 2–5% of NAV
+
+**Factor awareness**  
+You may think you are stock-picking while actually being long momentum, short value, or loaded on a sector. Know your factor exposures.
+
+**Capacity**  
+Strategies that work at $50M may fail at $500M. Market impact and crowdedness grow with size.
+
+**Playbooks by regime**  
+Have different stance for low-vol grind, high-vol crisis, policy shock, and liquidity drought. Regime mis-match is a common silent killer.
+        """)
+
+    with st.expander("15. Risk Culture & Limits"):
+        st.markdown("""
+**Hard limits vs soft guidelines**  
+Hard limits (e.g. max drawdown, max leverage, max single name) are non-negotiable. Soft guidelines guide normal behaviour. Culture dies when hard limits become negotiable after a losing streak.
+
+**Independent risk function**  
+Someone with authority to reduce risk who does not share the PM’s P&L incentive. On multi-strat platforms this is institutionalised; in smaller funds it must be deliberate.
+
+**Drawdown protocols**  
+Example ladder:  
+- −3%: review all theses, tighten new risk  
+- −5%: mandatory 25–50% risk reduction  
+- −8–10%: deep de-risk, possible strategy freeze  
+
+**After-action reviews**  
+After stress events: What worked in the process? What failed? What rule do we add or change? Focus on process, not blame.
+        """)
+
+    with st.expander("16. Psychology of Drawdowns & Winning Streaks"):
+        st.markdown("""
+**In drawdown**
+- Shrink size before “thinking harder”
+- Avoid increasing risk to recover faster (classic path to ruin)
+- Separate “thesis still valid” from “size still appropriate”
+- Protect decision quality: sleep, reduce noise, fewer new ideas
+- Communicate early and factually with stakeholders
+
+**In a winning streak**
+- Watch for overconfidence and size creep
+- Re-check that returns are coming from the intended edge, not accidental factor bets
+- Do not change the process just because it is working — change it when evidence says the edge has shifted
+
+**Emotional regulation tools used by professionals**
+- Pre-written if-then rules  
+- Position-size calculators that ignore emotion  
+- Mandatory pauses after large wins or losses  
+- Journals that record *decision quality*, not just P&L  
+        """)
+
+    with st.expander("17. Investor Communication & Professionalism"):
+        st.markdown("""
+Allocators watch *how* you behave under stress as much as your returns.
+
+**Principles**
+- Be factual and concise — numbers first, narrative second  
+- Explain what you did and why, not only what the market did  
+- Never hide risk or liquidity problems  
+- Do not predict the bottom or promise recovery  
+- Equal treatment of LPs matters for long-term franchise value  
+
+**Monthly letter structure (simple and effective)**  
+1. Performance number and attribution  
+2. Main drivers (what worked / what hurt)  
+3. Risk actions taken  
+4. Current posture and what would change it  
+5. Operational or liquidity notes if relevant  
+
+In a crisis call: calm tone, clear process, no blame, no over-promising.
+        """)
+
+    with st.expander("18. Building Skill — Deliberate Practice"):
+        st.markdown("""
+Talent is overrated; structured practice is not.
+
+**What to practise**
+- Position sizing under different vol regimes  
+- Writing clear theses and invalidation criteria  
+- Rapid risk reduction drills (what do you sell first and why?)  
+- Updating beliefs with new information (Bayes, not stubbornness)  
+- Market-making / EV problems (see QNT Drill)  
+- Crisis scenarios (see Decision Training Bank & Hard Mode)  
+
+**Feedback loops**
+- Keep a decision journal: thesis, size, risks, outcome, process grade  
+- Review weekly: where did process break?  
+- Review monthly: which edges are real vs noise?  
+
+**Skills that compound**
+- Probability and expected value fluency  
+- Accounting and capital-structure literacy  
+- Macro and policy awareness (even for micro traders)  
+- Communication clarity  
+- Emotional control under P&L pressure  
+
+**Skills that fake competence**
+- Flashy narratives without quantified edge  
+- Overfitting backtests  
+- Ignoring financing, borrow, and liquidity  
+- Blaming “the market” for process failures  
+        """)
+
+    with st.expander("19. Career Path & How Managers Actually Operate"):
+        st.markdown("""
+**Common paths**
+- Prop trading / market-making desks → pod shops or own book  
+- Sell-side research or banking → long/short or event-driven funds  
+- Quant research / PhD → systematic funds  
+- Multi-strat analyst → PM pod with capital allocation  
+
+**Day in the life (discretionary PM, simplified)**
+- Pre-market: risk snapshot, overnight news, financing/margin checks  
+- Morning: adjust hedges, work orders, team huddle  
+- Day: research, meetings, manage live risk  
+- Close: mark book, review P&L drivers, prepare for next session  
+- Weekly: deeper portfolio review, factor exposures, pipeline of ideas  
+
+**What superiors and allocators actually evaluate**
+- Consistency of process  
+- Risk awareness and drawdown behaviour  
+- Honesty and communication  
+- Ability to scale or cut without ego  
+- Operational reliability (no surprises on liquidity or errors)  
+
+**Capital allocation inside multi-strats**  
+Pods earn and lose capital based on performance and risk usage. Survive first; earn the right to size up.
+        """)
+
+    with st.expander("20. Checklists You Can Use Immediately"):
+        st.markdown("""
+**New position checklist**
+- [ ] Thesis written in plain language  
+- [ ] Invalidation defined  
+- [ ] Max loss in $ and % of equity set  
+- [ ] Liquidity under stress estimated  
+- [ ] Portfolio impact (beta, sector, factor) checked  
+- [ ] Financing / borrow cost known  
+- [ ] Size fits risk budget  
+
+**Daily risk checklist**
+- [ ] Gross / net / margin / cash known  
+- [ ] Top concentrations identified  
+- [ ] Any limit close to breach?  
+- [ ] Overnight event risk?  
+- [ ] Financing conditions stable?  
+
+**Drawdown checklist**
+- [ ] Automatic size reduction rules triggered?  
+- [ ] Theses re-validated or cut  
+- [ ] No revenge trades  
+- [ ] Stakeholders informed if material  
+- [ ] Process notes written while memory is fresh  
+
+**Crisis first-hour checklist**
+- [ ] Funding and margin secure  
+- [ ] Reduce systemic (beta) risk first  
+- [ ] Then address single-name / liquidity holes  
+- [ ] Communicate with PB / risk / team  
+- [ ] Opportunity search only after survival is secured  
+        """)
+
+    with st.expander("21. How to Use This Simulator as a Training Tool"):
+        st.markdown("""
+Treat the terminal as a flight simulator, not a casino.
+
+1. **Enforce real rules** — max risk per idea, margin buffer, financing awareness  
+2. **Journal decisions** — especially the ones that lose money  
+3. **Run Crisis Manager Hard Mode** until the survival sequence is automatic  
+4. **Work the Decision Training Bank** under time pressure; write full answers before revealing notes  
+5. **Use QNT Drill** to build EV, probability, and market-making fluency  
+6. **Review weekly** — process score matters more than whether the virtual NAV is up  
+
+The goal is not a high score on one day. The goal is habits that keep capital alive for decades.
+        """)
+
+    with st.expander("22. Practical Takeaways (Summary)"):
+        st.markdown("""
+- Survival first; returns second  
+- Process over outcome  
+- Pre-commit rules; do not negotiate them mid-crisis  
+- Size kills or saves more often than thesis quality alone  
+- Liquidity and financing are first-class risks  
+- Correlations and crowdedness spike when it hurts most  
+- Bias is permanent — systems must contain it  
+- Communicate clearly and early  
+- Practise deliberately: drills, journals, after-action reviews  
+
+Use every module in this app — trading, financing, Crisis Manager, Decision Bank, QNT Drill — to rehearse the mindset of a professional hedge fund manager.
         """)
 
     st.markdown("---")
