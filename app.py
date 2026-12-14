@@ -1307,8 +1307,8 @@ Write your answer first, then reveal the professional teaching notes.
 
         if not game["active"]:
             st.markdown("""
-            ### Hard Mode – Decision Making Under Pressure
-            Manage a **$1,000,000** pod for **10 rounds**.
+            ### Hard Mode – Unlimited Crisis Simulation
+            Manage a **$1,000,000** pod for **as many rounds as you want**.
 
             Every round you decide:
             - Capital Deployment (0–100%)
@@ -1316,19 +1316,23 @@ Write your answer first, then reveal the professional teaching notes.
             - Hedge Level (0–50%)
             - Risk Stance (Stay Disciplined / Increase Risk / De-risk)
 
-        **Scoring prioritizes process over outcome.**  
-        Revenge trading, FOMO and ignoring drawdowns are heavily punished.
-        """)
-        if st.button("🔥 Start Hard Mode Challenge", type="primary", use_container_width=True):
+            **Scoring prioritizes process over outcome.**  
+            Revenge trading, FOMO and ignoring drawdowns are heavily punished.
+
+            Click **End Simulation & Get Teaching Notes** anytime to stop and receive a full debrief.
+            Simulation also ends if capital falls below $400,000 (effective blow-up).
+            """)
+        if st.button("🔥 Start Unlimited Simulation", type="primary", use_container_width=True):
             st.session_state.game = {
                 "active": True, "round": 0, "capital": 1_000_000.0,
-                "history": [], "max_rounds": 10, "peak": 1_000_000.0,
-                "stress": 0, "consecutive_losses": 0, "process_score": 0
+                "history": [], "max_rounds": 10**9, "peak": 1_000_000.0,
+                "stress": 0, "consecutive_losses": 0, "process_score": 0,
+                "ended": False
             }
             st.rerun()
         else:
             round_num = game["round"]
-            st.subheader(f"Round {round_num + 1} of {game['max_rounds']}  |  Stress: {game['stress']}/100")
+            st.subheader(f"Round {round_num + 1}  |  Stress: {game['stress']}/100  |  Unlimited")
             st.progress(min(game["stress"] / 100, 1.0))
 
             c1, c2, c3 = st.columns(3)
@@ -1337,7 +1341,8 @@ Write your answer first, then reveal the professional teaching notes.
             dd = (game["capital"] - game["peak"]) / game["peak"] if game["peak"] > 0 else 0
             c3.metric("Current Drawdown", f"{dd*100:.1f}%")
 
-        if round_num >= game["max_rounds"] or game["capital"] < 400_000:
+        user_ended = game.get("ended", False)
+        if user_ended or game["capital"] < 400_000:
             total_return = (game["capital"] / 1_000_000 - 1) * 100
             max_dd = 0.0
             peak = 1_000_000.0
@@ -1353,12 +1358,13 @@ Write your answer first, then reveal the professional teaching notes.
             if game["capital"] < 400_000:
                 final_score = min(final_score, -50)
 
-            st.success("🏁 Challenge Finished")
+            st.success("🏁 Simulation Ended — Teaching Debrief")
             m1, m2, m3, m4 = st.columns(4)
             m1.metric("Final Capital", f"${game['capital']:,.0f}")
             m2.metric("Total Return", f"{total_return:+.1f}%")
             m3.metric("Max Drawdown", f"{max_dd*100:.1f}%")
             m4.metric("Final Score", f"{final_score:.0f}")
+            st.caption(f"Rounds completed: {len(game.get('history', []))}")
 
             if final_score > 100:
                 st.balloons()
@@ -1366,22 +1372,72 @@ Write your answer first, then reveal the professional teaching notes.
             elif final_score > 40:
                 st.markdown("### 👍 Competent – Keep refining process")
             else:
-                st.markdown("### 💥 Hard lesson. Review decisions below.")
+                st.markdown("### 💥 Hard lesson. Study the notes below carefully.")
 
-            st.markdown("### Decision Review")
-            for h in game["history"]:
+            # ----- AUTO TEACHING NOTES -----
+            st.markdown("### 📘 Teaching Notes for This Run")
+            notes = []
+            hist = game.get("history", [])
+            if not hist:
+                notes.append("No rounds played — start a simulation and make decisions under stress to generate personalised notes.")
+            else:
+                avg_lev = np.mean([h["leverage"] for h in hist])
+                avg_deploy = np.mean([h["deploy"] for h in hist])
+                revenge = sum(1 for h in hist if "Revenge" in h.get("process_note", ""))
+                forced = sum(1 for h in hist if "Forced deleveraging" in h.get("process_note", ""))
+                good_restraint = sum(1 for h in hist if "Good restraint" in h.get("process_note", ""))
+                deep_dd_risk = sum(1 for h in hist if "deep drawdown" in h.get("process_note", ""))
+
+                notes.append(f"**Rounds played:** {len(hist)}. Average deploy {avg_deploy*100:.0f}%, average leverage {avg_lev:.1f}x.")
+                if avg_lev >= 5:
+                    notes.append("**Leverage:** Your average leverage was high. In real crises, financing and gap risk punish high leverage first. Practice surviving with lower leverage before scaling.")
+                elif avg_lev <= 2.5:
+                    notes.append("**Leverage:** Conservative leverage helped survival. Next skill: when (if ever) to selectively increase risk after the storm passes — never during the storm.")
+                if revenge:
+                    notes.append(f"**Revenge trading:** Detected in {revenge} round(s). This is one of the most expensive habits. Rule: after a loss, mandatory neutral stance for the next decision.")
+                if forced:
+                    notes.append(f"**Forced deleveraging:** Appeared {forced} time(s). When net exposure is too high into a crash, losses accelerate. Cut beta early; do not wait for clarity.")
+                if deep_dd_risk:
+                    notes.append(f"**Risk while in drawdown:** You increased risk while already in a deep hole ({deep_dd_risk} time(s)). Professional rule: drawdown → smaller size, not larger.")
+                if good_restraint:
+                    notes.append(f"**Restraint:** Good restraint noted {good_restraint} time(s). Keep reinforcing that muscle — it is rare and valuable.")
+                if max_dd < -0.25:
+                    notes.append("**Drawdown depth:** Max drawdown exceeded 25%. Institutional LPs often redeem or lose confidence well before that. Train to keep DD shallower via earlier de-risking.")
+                if total_return > 0 and game.get("process_score", 0) < 0:
+                    notes.append("**Process vs outcome:** You finished up on P&L but process score was weak. Lucky outcomes that reward bad process are dangerous — they teach the wrong lesson.")
+                if total_return < 0 and game.get("process_score", 0) > 20:
+                    notes.append("**Process vs outcome:** Capital was down but process score was solid. That is a successful training run — you practiced correct behaviour under fire.")
+                notes.append("**Crisis hierarchy to memorise:** (1) Can we fund/margin the book? (2) Cut irreversible risk. (3) Communicate facts. (4) Only then hunt opportunity.")
+                notes.append("**Next practice focus:** Run another simulation and deliberately obey one rule the whole time (e.g. max 2x leverage, or mandatory de-risk after any −8% round).")
+
+            for n in notes:
+                st.markdown(f"- {n}")
+
+            st.markdown("### Round-by-Round Decision Review")
+            for h in hist:
                 with st.expander(f"Round {h['round']}: {h['scenario']} → {h['pnl_pct']*100:+.1f}%"):
-                    st.write(f"Deploy {h['deploy']*100:.0f}% | Leverage {h['leverage']:.1f}x | Hedge {h['hedge']*100:.0f}%")
+                    st.write(f"Deploy {h['deploy']*100:.0f}% | Leverage {h['leverage']:.1f}x | Hedge {h['hedge']*100:.0f}% | Stance: {h.get('stance','')}")
                     st.write(f"Market: {h['market_move']*100:+.1f}%")
                     st.info(h["lesson"])
                     if h.get("process_note"):
                         st.warning(h["process_note"])
 
-            if st.button("Play Again"):
-                st.session_state.game["active"] = False
+            if st.button("🔄 New Simulation"):
+                st.session_state.game = {
+                    "active": False, "round": 0, "capital": 1_000_000.0,
+                    "history": [], "max_rounds": 10**9, "peak": 1_000_000.0,
+                    "stress": 0, "consecutive_losses": 0, "process_score": 0,
+                    "ended": False
+                }
                 st.rerun()
         else:
-            scenario = SCENARIOS[round_num]
+            # End simulation control
+            if st.button("📋 End Simulation & Get Teaching Notes", type="secondary"):
+                game["ended"] = True
+                st.session_state.game = game
+                st.rerun()
+
+            scenario = SCENARIOS[round_num % len(SCENARIOS)]
             vol_mult = 1.0 + (round_num * 0.06)
             actual_move = scenario["base_move"] + np.random.normal(0, scenario["vol"] * vol_mult * 0.45)
             actual_move = float(np.clip(actual_move, -0.35, 0.28))
@@ -1804,6 +1860,87 @@ Amateur identity: “I need to be right.”
 Professional identity: “I need to follow a process that keeps capital alive and compounds edge over time.”
 
 When identity is process-based, a losing trade is information. When identity is ego-based, a losing trade is a threat — and threats produce the worst trading behaviour.
+        """)
+
+    with st.expander("10f. Full Crisis Playbook — Minute by Minute", expanded=True):
+        st.markdown("""
+Use this as a mental checklist when something violent starts.
+
+**Minute 0–5 — Situational snapshot**
+- What moved (index, factors, your top 10 positions)?
+- Cash, free margin, financing lines — green / amber / red?
+- Any halted names, broken feeds, or PB messages?
+- Write one sentence: “The irreversible risk right now is ___.”
+
+**Minute 5–20 — Survival actions**
+- Execute pre-committed de-risk rules (do not invent new policy under adrenaline)
+- Hedge systemic beta with the most liquid instruments first
+- Free margin / cash if utilisation is rising
+- Assign owners: who watches margin, who trades, who communicates
+
+**Minute 20–60 — Stabilise**
+- Re-estimate risk under stressed correlations (assume diversification is weaker)
+- Address single-name / liquidity holes with explicit plans
+- Short factual update to partners / risk / key LPs if needed
+- Ban “recovery trades” until the book is inside risk limits
+
+**Hours 1–24 — Regime assessment**
+- Is this a liquidity event, a solvency event, a policy shock, or a structural break?
+- Which of our edges still work in this regime?
+- What must be true for us to *add* risk again? Write the triggers in advance
+
+**Days 2–7 — Process integrity**
+- After-action notes while memory is fresh
+- Check for revenge, FOMO, or rule-breaking in the tape of decisions
+- Adjust limits only through a calm review, not mid-panic
+
+**Golden rule:** Opportunity is the last chapter of a crisis playbook, never the first.
+        """)
+
+    with st.expander("10g. How Elite Managers Think Differently"):
+        st.markdown("""
+Patterns observed across durable multi-strategy and macro managers:
+
+1. **They start from ruin, not from upside**  
+   “How does this position kill the fund?” is asked before “How much can we make?”
+
+2. **They separate prediction from policy**  
+   Prediction: what might happen. Policy: what we do if it happens. Policy is written in advance.
+
+3. **They love boring risk reports**  
+   Concentration, liquidity, financing, and scenario grids are checked religiously even when P&L is quiet.
+
+4. **They cut losers as a professional habit**  
+   Not because the thesis is always wrong — because size and uncertainty must stay matched.
+
+5. **They communicate early**  
+   Silence in a crisis is interpreted as distress. Facts + actions beat narratives.
+
+6. **They train under load**  
+   Simulations, fire drills, and post-mortems are part of the job, not optional culture.
+
+7. **They protect the franchise**  
+   One heroic year that risks the firm is not success; multi-decade compounding is.
+
+**Trainable implication for you**  
+Every session in this Crisis Simulator is practice for the first 60 minutes of a real shock. Treat it that way: same seriousness, same hierarchy (survival → process → opportunity).
+        """)
+
+    with st.expander("10h. Mentality Drills You Can Repeat Weekly"):
+        st.markdown("""
+1. **Pre-mortem drill** — Assume a major position failed. Write the three most likely reasons. Adjust size or structure today.
+
+2. **Rule obedience drill** — Pick one hard rule (e.g. max 1.5% equity risk, or no adding in a −10% DD). Obey it for a full week with zero exceptions.
+
+3. **Crisis hierarchy drill** — In Hard Mode, narrate out loud (or write) the four steps: fund/margin → cut irreversible risk → communicate → then opportunity.
+
+4. **Bias naming drill** — After each decision, label one bias that almost influenced you (FOMO, loss aversion, overconfidence, narrative fallacy).
+
+5. **Process-only scoring** — Grade three decisions per week *without looking at P&L*. Only thesis clarity, size, and rule adherence.
+
+6. **Unlimited Hard Mode** — Run long simulations; end deliberately; study the auto teaching notes; change one behaviour next run.
+
+Consistency beats intensity. Small weekly drills compound into crisis-ready character.
         """)
 
     with st.expander("12. Cognitive Biases That Destroy P&L"):
