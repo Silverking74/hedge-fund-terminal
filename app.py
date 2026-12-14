@@ -21,32 +21,181 @@ st.set_page_config(
 )
 
 # ============================================================
-# THEME
+# THEME – Purple / Black / Blue
 # ============================================================
-if "theme" not in st.session_state:
-    st.session_state.theme = "dark"
+st.markdown("""
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
-def apply_theme():
-    if st.session_state.theme == "dark":
-        st.markdown("""
-        <style>
-        .stApp { background-color: #0e1117; color: #fafafa; }
-        .stMetric { background-color: #1a1d24; padding: 14px; border-radius: 10px; border: 1px solid #2d3340; }
-        section[data-testid="stSidebar"] { background-color: #161b22; }
-        .stTabs [data-baseweb="tab"] { background-color: #1a1d24; border-radius: 8px; }
-        div[data-testid="stExpander"] { background-color: #1a1d24; border-radius: 8px; }
-        </style>
-        """, unsafe_allow_html=True)
-    else:
-        st.markdown("""
-        <style>
-        .stApp { background-color: #f8f9fa; color: #212529; }
-        .stMetric { background-color: #ffffff; padding: 14px; border-radius: 10px; border: 1px solid #dee2e6; }
-        section[data-testid="stSidebar"] { background-color: #e9ecef; }
-        </style>
-        """, unsafe_allow_html=True)
+html, body, [class*="css"] {
+    font-family: 'Inter', sans-serif;
+}
 
-apply_theme()
+/* Main background */
+.stApp {
+    background: linear-gradient(160deg, #0a0a0f 0%, #12101a 40%, #0d1117 100%);
+    color: #e8e6f0;
+}
+
+/* Sidebar */
+section[data-testid="stSidebar"] {
+    background: linear-gradient(180deg, #110e1a 0%, #0c0a12 100%) !important;
+    border-right: 1px solid #2a2040;
+}
+section[data-testid="stSidebar"] .stMarkdown, 
+section[data-testid="stSidebar"] label,
+section[data-testid="stSidebar"] span {
+    color: #d4d0e8 !important;
+}
+
+/* Metrics – glass cards */
+div[data-testid="stMetric"] {
+    background: linear-gradient(145deg, rgba(88, 28, 135, 0.25), rgba(30, 27, 50, 0.9));
+    padding: 16px 18px;
+    border-radius: 12px;
+    border: 1px solid rgba(139, 92, 246, 0.35);
+    box-shadow: 0 4px 20px rgba(88, 28, 135, 0.15);
+}
+div[data-testid="stMetric"] label {
+    color: #a78bfa !important;
+    font-size: 0.8rem !important;
+    font-weight: 500 !important;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+div[data-testid="stMetric"] [data-testid="stMetricValue"] {
+    color: #f5f3ff !important;
+    font-weight: 700 !important;
+}
+
+/* Tabs */
+.stTabs [data-baseweb="tab-list"] {
+    gap: 6px;
+    background: transparent;
+}
+.stTabs [data-baseweb="tab"] {
+    background: rgba(30, 20, 50, 0.7);
+    border-radius: 10px 10px 0 0;
+    border: 1px solid rgba(139, 92, 246, 0.2);
+    border-bottom: none;
+    color: #c4b5fd;
+    padding: 10px 18px;
+    font-weight: 500;
+}
+.stTabs [aria-selected="true"] {
+    background: linear-gradient(180deg, rgba(109, 40, 217, 0.45), rgba(30, 20, 50, 0.9)) !important;
+    color: #f5f3ff !important;
+    border-color: rgba(139, 92, 246, 0.55) !important;
+}
+
+/* Expanders */
+div[data-testid="stExpander"] {
+    background: rgba(22, 18, 35, 0.85);
+    border: 1px solid rgba(109, 40, 217, 0.3);
+    border-radius: 12px;
+    margin-bottom: 8px;
+}
+div[data-testid="stExpander"] summary {
+    color: #ddd6fe !important;
+    font-weight: 600;
+}
+
+/* Buttons */
+.stButton > button {
+    background: linear-gradient(135deg, #6d28d9 0%, #4c1d95 50%, #1e3a5f 100%) !important;
+    color: #f5f3ff !important;
+    border: 1px solid rgba(167, 139, 250, 0.4) !important;
+    border-radius: 10px !important;
+    font-weight: 600 !important;
+    padding: 0.5rem 1.2rem !important;
+    transition: all 0.2s ease !important;
+    box-shadow: 0 2px 12px rgba(109, 40, 217, 0.25);
+}
+.stButton > button:hover {
+    background: linear-gradient(135deg, #7c3aed 0%, #5b21b6 50%, #2563eb 100%) !important;
+    border-color: #a78bfa !important;
+    box-shadow: 0 4px 20px rgba(109, 40, 217, 0.4);
+    transform: translateY(-1px);
+}
+.stButton > button[kind="secondary"] {
+    background: rgba(30, 20, 50, 0.8) !important;
+    border: 1px solid rgba(139, 92, 246, 0.35) !important;
+}
+
+/* Primary-looking inputs */
+.stTextInput > div > div > input,
+.stNumberInput > div > div > input,
+.stSelectbox > div > div {
+    background: rgba(20, 16, 32, 0.9) !important;
+    border: 1px solid rgba(109, 40, 217, 0.35) !important;
+    border-radius: 8px !important;
+    color: #e8e6f0 !important;
+}
+.stTextInput > div > div > input:focus,
+.stNumberInput > div > div > input:focus {
+    border-color: #8b5cf6 !important;
+    box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.25) !important;
+}
+
+/* Radio / select */
+.stRadio > div {
+    background: rgba(22, 18, 35, 0.5);
+    border-radius: 10px;
+    padding: 6px 10px;
+}
+
+/* Info / success / error boxes */
+div[data-testid="stAlert"] {
+    border-radius: 10px;
+    border-left-width: 4px;
+}
+
+/* Headers */
+h1, h2, h3 {
+    color: #f5f3ff !important;
+    font-weight: 700 !important;
+}
+h1 {
+    background: linear-gradient(90deg, #c4b5fd, #60a5fa);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+/* Dataframes */
+.stDataFrame {
+    border: 1px solid rgba(109, 40, 217, 0.25);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+/* Slider */
+.stSlider > div > div > div {
+    background: #6d28d9 !important;
+}
+
+/* Progress bar */
+.stProgress > div > div > div {
+    background: linear-gradient(90deg, #6d28d9, #3b82f6) !important;
+}
+
+/* Caption */
+.stCaption, [data-testid="stCaption"] {
+    color: #9ca3af !important;
+}
+
+/* Divider */
+hr {
+    border-color: rgba(109, 40, 217, 0.25) !important;
+}
+
+/* Plotly chart container */
+.js-plotly-plot {
+    border-radius: 12px;
+    border: 1px solid rgba(109, 40, 217, 0.2);
+}
+</style>
+""", unsafe_allow_html=True)
 
 # ============================================================
 # STATE MANAGEMENT – SQLITE DATABASE PERSISTENCE
@@ -581,12 +730,8 @@ def execute_order(state, symbol, side, qty, price, pos_type="SPOT", leverage=1.0
 # ============================================================
 # SIDEBAR
 # ============================================================
-st.sidebar.title("🏦 HF Terminal Pro")
-st.sidebar.caption("Spot + CFD • Financing • Crisis Manager")
-
-if st.sidebar.button("☀️ / 🌙 Theme", use_container_width=True):
-    st.session_state.theme = "light" if st.session_state.theme == "dark" else "dark"
-    st.rerun()
+st.sidebar.markdown("## 🏦 HF Terminal Pro")
+st.sidebar.caption("Spot · CFD · Financing · Crisis Training")
 
 current_equity = portfolio_value(state)
 pnl = current_equity - STARTING_CAPITAL
@@ -645,8 +790,9 @@ if st.sidebar.button("⚠️ Reset Portfolio & Database", type="secondary", disa
 # ============================================================
 # MAIN TABS
 # ============================================================
-st.title("🏦 Hedge Fund Terminal Pro")
-st.caption("Spot + CFD • Asymmetric Financing • Margin Protection • Crisis Manager Hard Mode")
+st.markdown("# 🏦 Hedge Fund Terminal Pro")
+st.caption("Spot · CFD · Asymmetric Financing · Margin Protection · Crisis Manager · QNT Drill")
+st.markdown("---")
 
 tabs = st.tabs([
     "📊 Dashboard",
@@ -679,14 +825,20 @@ with tabs[0]:
         fig = go.Figure()
         fig.add_trace(go.Scatter(
             x=eq_df["date"], y=eq_df["equity"], mode="lines", name="Equity",
-            line=dict(color="#00d4aa", width=2.8),
-            fill="tozeroy", fillcolor="rgba(0,212,170,0.12)"
+            line=dict(color="#8b5cf6", width=2.8),
+            fill="tozeroy", fillcolor="rgba(139, 92, 246, 0.15)"
         ))
-        fig.add_hline(y=STARTING_CAPITAL, line_dash="dot", line_color="gray",
+        fig.add_hline(y=STARTING_CAPITAL, line_dash="dot", line_color="#60a5fa",
                       annotation_text="Starting Capital", annotation_position="bottom right")
-        fig.update_layout(title="Fund Equity Curve", height=420,
-                          template="plotly_dark" if st.session_state.theme == "dark" else "plotly_white",
-                          margin=dict(l=20, r=20, t=50, b=20), hovermode="x unified")
+        fig.update_layout(
+            title="Fund Equity Curve", height=420,
+            template="plotly_dark",
+            paper_bgcolor="rgba(15,12,24,0.9)",
+            plot_bgcolor="rgba(15,12,24,0.6)",
+            font=dict(color="#e8e6f0"),
+            margin=dict(l=20, r=20, t=50, b=20),
+            hovermode="x unified"
+        )
         st.plotly_chart(fig, use_container_width=True)
 
     if state["positions"]:
@@ -698,10 +850,17 @@ with tabs[0]:
                 alloc_data.append({"Symbol": f"{pos['symbol']} ({pos['type']})", "Value": value})
         if alloc_data:
             alloc_df = pd.DataFrame(alloc_data)
-            fig_pie = px.pie(alloc_df, values="Value", names="Symbol", title="Current Allocation",
-                             hole=0.4, color_discrete_sequence=px.colors.qualitative.Set2)
-            fig_pie.update_layout(template="plotly_dark" if st.session_state.theme == "dark" else "plotly_white",
-                                  height=380, margin=dict(t=40, b=20, l=20, r=20))
+            fig_pie = px.pie(
+                alloc_df, values="Value", names="Symbol", title="Current Allocation",
+                hole=0.42,
+                color_discrete_sequence=["#8b5cf6", "#6366f1", "#3b82f6", "#a78bfa", "#818cf8", "#60a5fa", "#c4b5fd"]
+            )
+            fig_pie.update_layout(
+                template="plotly_dark",
+                paper_bgcolor="rgba(15,12,24,0.9)",
+                font=dict(color="#e8e6f0"),
+                height=380, margin=dict(t=40, b=20, l=20, r=20)
+            )
             st.plotly_chart(fig_pie, use_container_width=True)
 
 # -------------------- POSITIONS --------------------
