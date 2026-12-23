@@ -297,6 +297,22 @@ def init_db():
                 updated_at TEXT
             )
         """)
+        c.execute("""
+            CREATE TABLE IF NOT EXISTS tutor_messages (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                role TEXT,
+                content TEXT,
+                sources_json TEXT,
+                created_at TEXT
+            )
+        """)
+        c.execute("""
+            CREATE TABLE IF NOT EXISTS tutor_memory (
+                key TEXT PRIMARY KEY,
+                value TEXT,
+                updated_at TEXT
+            )
+        """)
         conn.commit()
         conn.close()
 
@@ -502,6 +518,266 @@ if "state" not in st.session_state:
 
 state = st.session_state.state
 settings = state["settings"]
+
+# ============================================================
+# LIVE TUTOR – WEB RESEARCH + MEMORY
+# ============================================================
+def load_tutor_messages(limit=80):
+    init_db()
+    msgs = []
+    try:
+        with _db_lock:
+            conn = _get_conn()
+            rows = conn.execute(
+                "SELECT id, role, content, sources_json, created_at FROM tutor_messages ORDER BY id DESC LIMIT ?",
+                (limit,)
+            ).fetchall()
+            conn.close()
+        for r in reversed(rows):
+            msgs.append({
+                "id": r["id"],
+                "role": r["role"],
+                "content": r["content"],
+                "sources": json.loads(r["sources_json"] or "[]"),
+                "created_at": r["created_at"],
+            })
+    except Exception:
+        pass
+    return msgs
+
+def save_tutor_message(role, content, sources=None):
+    init_db()
+    try:
+        with _db_lock:
+            conn = _get_conn()
+            conn.execute(
+                "INSERT INTO tutor_messages (role, content, sources_json, created_at) VALUES (?, ?, ?, ?)",
+                (role, content, json.dumps(sources or []), datetime.now().isoformat())
+            )
+            conn.commit()
+            conn.close()
+    except Exception as e:
+        st.warning(f"Could not save tutor message: {e}")
+
+def clear_tutor_messages():
+    init_db()
+    with _db_lock:
+        conn = _get_conn()
+        conn.execute("DELETE FROM tutor_messages")
+        conn.commit()
+        conn.close()
+
+def load_tutor_memory():
+    init_db()
+    mem = {}
+    try:
+        with _db_lock:
+            conn = _get_conn()
+            for row in conn.execute("SELECT key, value FROM tutor_memory"):
+                mem[row["key"]] = row["value"]
+            conn.close()
+    except Exception:
+        pass
+    return mem
+
+def save_tutor_memory_fact(key, value):
+    init_db()
+    with _db_lock:
+        conn = _get_conn()
+        conn.execute(
+            "INSERT OR REPLACE INTO tutor_memory (key, value, updated_at) VALUES (?, ?, ?)",
+            (key, value, datetime.now().isoformat())
+        )
+        conn.commit()
+        conn.close()
+
+def web_research(query, max_results=6):
+    """Fetch finance/research snippets from the open web (no API key required)."""
+    results = []
+    q = (query or "").strip()
+    if not q:
+        return results
+
+    # 1) DuckDuckGo Instant Answer API
+    try:
+        import urllib.parse, urllib.request
+        url = "https://api.duckduckgo.com/?" + urllib.parse.urlencode({
+            "q": q, "format": "json", "no_html": 1, "skip_disambig": 1
+        })
+        req = urllib.request.Request(url, headers={"User-Agent": "HFTerminalTutor/1.0"})
+        with urllib.request.urlopen(req, timeout=8) as resp:
+            data = json.loads(resp.read().decode("utf-8", errors="ignore"))
+        if data.get("AbstractText"):
+            results.append({
+                "title": data.get("Heading") or "Overview",
+                "snippet": data.get("AbstractText"),
+                "url": data.get("AbstractURL") or data.get("AbstractSource") or "",
+            })
+        for t in (data.get("RelatedTopics") or [])[:4]:
+            if isinstance(t, dict) and t.get("Text"):
+                results.append({
+                    "title": (t.get("Text") or "")[:80],
+                    "snippet": t.get("Text"),
+                    "url": t.get("FirstURL") or "",
+                })
+    except Exception:
+        pass
+
+    # 2) Optional duckduckgo_search package if installed
+    if len(results) < 3:
+        try:
+            from duckduckgo_search import DDGS
+            with DDGS() as ddgs:
+                for r in ddgs.text(q, max_results=max_results):
+                    results.append({
+                        "title": r.get("title") or "",
+                        "snippet": r.get("body") or r.get("snippet") or "",
+                        "url": r.get("href") or r.get("link") or "",
+                    })
+        except Exception:
+            pass
+
+    # 3) Wikipedia summary fallback for definitions
+    if len(results) < 2:
+        try:
+            import urllib.parse, urllib.request
+            title = urllib.parse.quote(q.replace(" ", "_"))
+            wurl = f"https://en.wikipedia.org/api/rest_v1/page/summary/{title}"
+            req = urllib.request.Request(wurl, headers={"User-Agent": "HFTerminalTutor/1.0"})
+            with urllib.request.urlopen(req, timeout=6) as resp:
+                w = json.loads(resp.read().decode("utf-8", errors="ignore"))
+            if w.get("extract"):
+                results.append({
+                    "title": w.get("title") or "Wikipedia",
+                    "snippet": w.get("extract"),
+                    "url": (w.get("content_urls") or {}).get("desktop", {}).get("page") or "",
+                })
+        except Exception:
+            pass
+
+    # de-dupe by snippet prefix
+    seen, clean = set(), []
+    for r in results:
+        key = (r.get("snippet") or "")[:60]
+        if key and key not in seen:
+            seen.add(key)
+            clean.append(r)
+    return clean[:max_results]
+
+def portfolio_context_blurb(state):
+    try:
+        eq = portfolio_value(state)
+        pos_n = len(state.get("positions") or {})
+        names = []
+        for p in list((state.get("positions") or {}).values())[:8]:
+            names.append(f"{p.get('symbol')}({p.get('type')})")
+        return (
+            f"User portfolio context: equity≈${eq:,.0f}, cash≈${state.get('cash',0):,.0f}, "
+            f"open positions={pos_n}" + (f" [{', '.join(names)}]" if names else "") +
+            f", financing paid≈${state.get('financing_paid',0):,.2f}."
+        )
+    except Exception:
+        return "Portfolio context unavailable."
+
+def extract_memory_facts(question, answer):
+    """Lightweight memory: remember preferred topics / symbols mentioned."""
+    facts = []
+    q = (question + " " + answer).upper()
+    for sym in ["AAPL", "MSFT", "NVDA", "TSLA", "AMZN", "META", "GOOG", "BTC", "ETH", "SPY", "QQQ"]:
+        if sym in q:
+            facts.append(("interest_symbol_" + sym, sym))
+    for topic in ["CFD", "MARGIN", "SHARPE", "DRAWDOWN", "LEVERAGE", "CAPM", "OPTIONS", "MACRO"]:
+        if topic in q:
+            facts.append(("interest_topic_" + topic.lower(), topic.lower()))
+    return facts
+
+def tutor_build_answer(question, history, state):
+    """Build a research-backed tutor response with memory awareness."""
+    q = (question or "").strip()
+    sources = web_research(q if "finance" in q.lower() or "market" in q.lower() else q + " finance investing", max_results=6)
+
+    # Conversation memory: pull recent user themes
+    memory = load_tutor_memory()
+    mem_bits = []
+    for k, v in list(memory.items())[:12]:
+        mem_bits.append(v)
+    hist_bits = []
+    for m in history[-6:]:
+        if m["role"] == "user":
+            hist_bits.append(m["content"][:160])
+
+    # Live quote if a ticker-like token appears
+    quote_blurb = ""
+    tokens = [t.strip(".,?$").upper() for t in q.replace(",", " ").split()]
+    for t in tokens:
+        if 1 <= len(t) <= 5 and t.isalpha():
+            try:
+                qq = get_quote(t)
+                if qq and qq.get("price"):
+                    quote_blurb = f"\n\n**Live quote ({qq.get('symbol', t)}):** last ≈ **${qq['price']:,.4f}**"
+                    sources.append({"title": f"Live quote {t}", "snippet": f"Price {qq['price']}", "url": "yfinance"})
+                    break
+            except Exception:
+                pass
+
+    # Decision-support framing if question looks like advice
+    decision_mode = any(w in q.lower() for w in [
+        "should i", "decide", "decision", "risk", "size", "position", "enter", "exit",
+        "hedge", "margin", "leverage", "what do you think", "help me"
+    ])
+
+    lines = []
+    lines.append(f"**Research answer for:** {q}\n")
+    if hist_bits:
+        lines.append("**Context from our recent chat:** " + " | ".join(hist_bits[-3:]))
+    if mem_bits:
+        lines.append("**Remembered interests:** " + ", ".join(sorted(set(mem_bits))[:8]))
+    lines.append(portfolio_context_blurb(state))
+    lines.append("")
+
+    if sources:
+        lines.append("### Findings from the web")
+        for i, s in enumerate(sources, 1):
+            title = s.get("title") or f"Source {i}"
+            snip = (s.get("snippet") or "")[:420]
+            url = s.get("url") or ""
+            lines.append(f"**{i}. {title}**")
+            if snip:
+                lines.append(snip)
+            if url and url != "yfinance":
+                lines.append(f"Link: {url}")
+            lines.append("")
+    else:
+        lines.append("_Web search returned limited results. Try a more specific finance query (e.g. 'Fed funds rate', 'CFD financing costs', 'Sharpe ratio interpretation')._")
+        lines.append("")
+
+    if quote_blurb:
+        lines.append(quote_blurb)
+
+    if decision_mode:
+        lines.append("\n### Decision-making checklist (process over prediction)")
+        lines.append("1. **Survival** — cash, margin, max loss if gap/move goes against you")
+        lines.append("2. **Size** — risk only a small % of equity; scale for current volatility")
+        lines.append("3. **Liquidity** — can you exit under stress without destroying the book?")
+        lines.append("4. **Thesis + invalidation** — what must be true, and when are you wrong?")
+        lines.append("5. **Process** — does this obey your pre-committed rules, or is it FOMO/revenge?")
+        lines.append("\n_Educational only — not investment advice._")
+
+    # Mention prior conversation if user references it
+    if any(w in q.lower() for w in ["earlier", "before", "last time", "we discussed", "you said", "remember"]):
+        lines.append("\n### From prior conversation")
+        prior = [m for m in history if m["role"] in ("user", "assistant")][-8:]
+        if prior:
+            for m in prior:
+                prefix = "You" if m["role"] == "user" else "Tutor"
+                lines.append(f"- **{prefix}:** {m['content'][:220]}")
+        else:
+            lines.append("No prior tutor messages stored yet.")
+
+    answer = "\n".join(lines)
+    for k, v in extract_memory_facts(q, answer):
+        save_tutor_memory_fact(k, v)
+    return answer, sources
 
 # ============================================================
 # MARKET DATA HELPERS
@@ -790,6 +1066,7 @@ tabs = st.tabs([
     "🧮 Position Sizer",
     "🎮 Crisis Manager",
     "📚 Lessons",
+    "🎓 Live Tutor",
     "⚙️ Settings & Export"
 ])
 
@@ -821,7 +1098,8 @@ with tabs[0]:
         st.markdown("**🎮 Crisis Manager**  \nUnlimited sim · reasoning grades · QNT")
     with m4:
         st.markdown("**📚 Lessons**  \nHF knowledge & crisis mindset")
-        st.markdown("**⚙️ Settings & Export**  \nRates, limits, CSV export · SQLite memory")
+        st.markdown("**🎓 Live Tutor**  \nWeb research · chat memory · decisions")
+        st.markdown("**⚙️ Settings & Export**  \nRates, limits, CSV · SQLite")
 
     st.markdown("---")
     st.markdown("### ⚡ Trading Deck")
@@ -2517,8 +2795,94 @@ https://openstax.org/details/books/principles-finance
 This simulator is an independent educational project and is **not** affiliated with or endorsed by OpenStax or Rice University.
         """)
 
-# -------------------- SETTINGS & EXPORT --------------------
+# -------------------- LIVE TUTOR --------------------
 with tabs[7]:
+    st.subheader("🎓 Live Finance Tutor")
+    st.caption("Ask anything about markets, risk, CFDs, macro, or decision-making. Pulls web research, uses your portfolio context, and remembers past chats.")
+
+    if "tutor_messages" not in st.session_state:
+        st.session_state.tutor_messages = load_tutor_messages()
+
+    # Controls
+    tc1, tc2, tc3 = st.columns([2, 1, 1])
+    with tc1:
+        st.markdown("**Modes:** Research · Decision support · Memory-aware follow-ups")
+    with tc2:
+        if st.button("🔄 Reload history"):
+            st.session_state.tutor_messages = load_tutor_messages()
+            st.rerun()
+    with tc3:
+        if st.button("🗑️ Clear tutor memory"):
+            clear_tutor_messages()
+            st.session_state.tutor_messages = []
+            st.success("Tutor chat cleared (portfolio data untouched).")
+            st.rerun()
+
+    # Show remembered interests
+    mem = load_tutor_memory()
+    if mem:
+        interests = sorted({v for v in mem.values()})[:10]
+        st.info("**Remembered interests:** " + ", ".join(interests))
+
+    # Chat history display
+    st.markdown("### Conversation")
+    chat_box = st.container()
+    with chat_box:
+        if not st.session_state.tutor_messages:
+            st.markdown("_No messages yet. Try: “What is a margin call?”, “Research NVDA catalysts”, “Should I cut risk after a 10% drawdown?”_")
+        else:
+            for m in st.session_state.tutor_messages[-30:]:
+                if m["role"] == "user":
+                    st.markdown(f"**You** · `{m.get('created_at','')[:19]}`")
+                    st.markdown(m["content"])
+                else:
+                    st.markdown(f"**Tutor** · `{m.get('created_at','')[:19]}`")
+                    st.markdown(m["content"])
+                    if m.get("sources"):
+                        with st.expander("Sources used"):
+                            for s in m["sources"][:6]:
+                                st.markdown(f"- **{s.get('title','Source')}** — {s.get('url','')}")
+                st.markdown("---")
+
+    # Input
+    with st.form("tutor_form", clear_on_submit=True):
+        user_q = st.text_area(
+            "Your question",
+            height=100,
+            placeholder="Ask about finance, markets, risk, or a decision you're considering… You can say “as we discussed earlier…” to reference past chats."
+        )
+        colx, coly = st.columns([1, 3])
+        with colx:
+            include_portfolio = st.checkbox("Use my portfolio context", value=True)
+        submitted = st.form_submit_button("Ask Tutor", type="primary", use_container_width=True)
+
+    if submitted and user_q and user_q.strip():
+        # Persist user message
+        save_tutor_message("user", user_q.strip(), [])
+        hist = load_tutor_messages()
+        with st.spinner("Researching the web and composing an answer…"):
+            answer, sources = tutor_build_answer(user_q.strip(), hist, state if include_portfolio else default_state())
+        save_tutor_message("assistant", answer, sources)
+        st.session_state.tutor_messages = load_tutor_messages()
+        st.rerun()
+
+    st.markdown("### Quick prompts")
+    qp1, qp2, qp3, qp4 = st.columns(4)
+    prompts = [
+        ("What is a margin call?", qp1),
+        ("Explain CFD long vs short financing", qp2),
+        ("How should I size risk at 2% equity?", qp3),
+        ("Research latest inflation / rates themes", qp4),
+    ]
+    # Quick prompts only show as captions (forms can't be nested easily); user can copy
+    for text, col in prompts:
+        with col:
+            st.code(text, language=None)
+
+    st.caption("Tutor uses open-web research (DuckDuckGo / Wikipedia) plus optional live quotes. Educational only — not investment advice. Conversations are stored in hf_terminal.db.")
+
+# -------------------- SETTINGS & EXPORT --------------------
+with tabs[8]:
     st.subheader("Settings")
     settings["max_position_pct"] = st.slider("Max Position Size (% of equity)", 5, 50, int(settings["max_position_pct"]*100)) / 100
     settings["default_risk_pct"] = st.slider("Default Risk per Trade (%)", 0.25, 3.0, float(settings["default_risk_pct"]*100), 0.25) / 100
