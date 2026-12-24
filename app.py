@@ -574,12 +574,44 @@ def local_finance_knowledge(question):
         (["sharpe ratio", "sharpe"],
          "The **Sharpe ratio** measures excess return per unit of volatility: (Return − Risk-free rate) / StdDev of returns. "
          "Higher is better, but it assumes roughly stable volatility and does not capture crash/tail risk well."),
+        (["sortino"],
+         "**Sortino ratio** is like Sharpe but divides by *downside* volatility only (penalises harmful volatility, not upside swings). "
+         "Useful when return distribution is asymmetric."),
+        (["value at risk", "var ", " var", "what is var", "cvar", "expected shortfall"],
+         "**VaR (Value at Risk)** estimates a loss threshold you do not expect to exceed with a given confidence (e.g. 95%) over a horizon. "
+         "**Expected Shortfall (CVaR)** is the average loss *beyond* VaR — better for tail awareness. "
+         "Neither is a maximum loss: real crises can exceed model VaR. Use alongside stress tests and drawdown limits."),
         (["drawdown", "max drawdown"],
          "**Drawdown** is the peak-to-trough decline in equity. **Max drawdown** is the worst such decline over a period. "
          "Professionals manage size and hedges to keep drawdowns survivable for LPs and for their own decision quality."),
-        (["position sizing", "how much to risk", "risk per trade", "kelly"],
+        (["position sizing", "how much to risk", "risk per trade", "kelly", "size a position", "position size"],
          "Common **position sizing**: risk a small fixed % of equity (e.g. 0.5–1%) to your stop/invalidation. "
-         "Size = (equity × risk%) / (entry − stop). Fractional Kelly is another approach but full Kelly is usually too aggressive for funds."),
+         "Size = (equity × risk%) / |entry − invalidation|. "
+         "If volatility rises, cut size. Fractional Kelly is a more advanced approach; full Kelly is usually too aggressive for funds."),
+        (["risk management", "manage risk", "risk control", "risk limit", "risk framework"],
+         "**Risk management** is a system, not a feeling. Core pieces: "
+         "(1) position limits and invalidation-based sizing, "
+         "(2) portfolio limits on gross/net/sector/factor exposure, "
+         "(3) fund-level drawdown and leverage caps, "
+         "(4) liquidity and financing stress tests, "
+         "(5) pre-committed de-risk rules when losses mount. "
+         "Order in a crisis: fund/margin the book → cut irreversible risk → communicate → only then seek opportunity."),
+        (["market risk"],
+         "**Market risk** is loss from market price moves — direction, beta, factors, rates, FX, etc. "
+         "Controls: net/gross exposure limits, hedges, beta caps, scenario stress tests."),
+        (["liquidity risk"],
+         "**Liquidity risk** is the danger you cannot exit (or fund redemptions) without severe slippage. "
+         "Controls: days-to-exit under stress, ADV limits, cash buffers, redemption terms matched to asset liquidity. "
+         "In crises, liquidity disappears first for crowded and complex positions."),
+        (["idiosyncratic risk", "single name", "concentration risk"],
+         "**Idiosyncratic / concentration risk** is damage from one name or one theme. "
+         "Controls: max position size, max theme exposure, explicit thesis + exit, avoid correlating the whole book to one story."),
+        (["tail risk", "black swan", "gap risk"],
+         "**Tail / gap risk** is large discontinuous loss (overnight gaps, halts, crashes). Stops may not fill at the stop. "
+         "Controls: smaller size into events, options hedges where appropriate, avoid all-in binary bets, stress test 2× your normal stop."),
+        (["gross exposure", "net exposure"],
+         "**Gross exposure** = long % + short % (total footprint). **Net exposure** = long % − short % (directional bias). "
+         "A book can be market-neutral (net ≈ 0) yet still very risky if gross is high and correlations spike."),
         (["hedge fund", "what is a hedge fund"],
          "A **hedge fund** is a private investment vehicle for sophisticated investors that seeks absolute returns using flexible strategies "
          "(long/short, macro, arb, etc.), often with leverage and less disclosure than mutual funds. Fees historically followed “2 and 20” structures (varies widely now)."),
@@ -590,6 +622,9 @@ def local_finance_knowledge(question):
          "**Diversification** helps only when correlations stay low. In crises, correlations often rise toward 1 — so calm-market diversification can fail when you need it most."),
         (["stop loss", "invalidation"],
          "A **stop** is a price (or rule) that exits the trade. Better practice: define **invalidation** (price, time, or event) before entry, and size so a stop-out is tolerable."),
+        (["counterparty risk", "prime broker"],
+         "**Counterparty risk** is loss if your broker, prime broker, or OTC counterparty fails or suddenly changes terms (haircuts, financing). "
+         "Controls: diversify primes where possible, monitor collateral, avoid excessive concentration with one PB."),
     ]
     for keys, ans in kb:
         if any(k in q for k in keys):
@@ -696,64 +731,135 @@ def extract_memory_facts(question, answer):
             facts.append(("interest_topic_" + topic.lower(), topic.lower()))
     return facts
 
+def _finance_search_query(question):
+    """Rewrite user questions into sharper finance-oriented search queries."""
+    q = (question or "").strip()
+    ql = q.lower()
+    # Definition / how-it-works
+    if any(w in ql for w in ["what is", "what's", "define", "meaning of", "explain"]):
+        return q + " finance investing definition"
+    if any(w in ql for w in ["how does", "how do", "how to"]):
+        return q + " finance trading"
+    if any(w in ql for w in ["difference between", "vs", "versus", "compared"]):
+        return q + " finance comparison"
+    if any(w in ql for w in ["should i", "is it good", "advice", "recommend"]):
+        return q + " risk management investing considerations"
+    # Already finance-flavoured
+    finance_terms = ["finance", "invest", "market", "stock", "trading", "fund", "cfd", "option",
+                     "bond", "fed", "rate", "margin", "leverage", "hedge", "portfolio", "risk",
+                     "equity", "volatility", "drawdown", "sharpe", "liquidity", "macro"]
+    if any(t in ql for t in finance_terms):
+        return q
+    return q + " finance markets"
+
+def _extract_relevant_sentences(question, sources, max_points=5):
+    """Pull the most question-relevant sentences from web snippets."""
+    scored = []
+    for s in sources:
+        text = f"{s.get('title', '')}. {s.get('snippet', '')}"
+        # Split roughly into sentences
+        parts = []
+        buf = ""
+        for ch in text:
+            buf += ch
+            if ch in ".!?" and len(buf.strip()) > 30:
+                parts.append(buf.strip())
+                buf = ""
+        if buf.strip():
+            parts.append(buf.strip())
+        for sent in parts:
+            sc = _relevance_score(sent, question)
+            if sc >= 0.18 and len(sent) > 25:
+                scored.append((sc, sent, s.get("url") or "", s.get("title") or ""))
+    scored.sort(key=lambda x: -x[0])
+    # de-dupe similar starts
+    out, seen = [], set()
+    for sc, sent, url, title in scored:
+        key = sent[:50].lower()
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append({"sentence": sent, "url": url, "title": title, "score": sc})
+        if len(out) >= max_points:
+            break
+    return out
+
 def tutor_build_answer(question, history, state, use_portfolio=True):
-    """Focused tutor: local knowledge first, then filtered web research, minimal noise."""
+    """Finance-smart tutor: answer the question, then support with filtered research."""
     q = (question or "").strip()
     if not q:
-        return "Please ask a specific finance or markets question.", []
+        return "Ask a specific finance or markets question (e.g. risk, CFDs, sizing, macro).", []
 
     ql = q.lower()
     lines = []
     sources = []
 
-    # 1) Direct local knowledge (most reliable for core concepts)
+    # --- Local knowledge (authoritative for core concepts) ---
     local = local_finance_knowledge(q)
-    if local:
-        lines.append("### Answer")
-        lines.append(local)
-        lines.append("")
 
-    # 2) Targeted web query (don't pollute with random "finance investing")
-    search_q = q
-    if not any(w in ql for w in ["finance", "invest", "market", "stock", "trading", "fund", "cfd", "option", "bond", "fed", "rate"]):
-        # only add domain hint for vague non-finance-looking queries
-        if not local:
-            search_q = q + " finance"
-    web = web_research(search_q, max_results=5)
+    # --- Web research with finance-aware query ---
+    search_q = _finance_search_query(q)
+    web = web_research(search_q, max_results=6)
+    # second pass if thin
+    if len(web) < 2:
+        web = web_research(q + " risk management investing", max_results=6)
     sources.extend(web)
+    points = _extract_relevant_sentences(q, web, max_points=5)
 
-    if web:
-        lines.append("### Supporting research")
-        for i, s in enumerate(web, 1):
-            title = (s.get("title") or f"Source {i}").strip()
-            snip = (s.get("snippet") or "").strip()
-            if not snip:
-                continue
-            # Skip if clearly unrelated (extra guard)
-            if _relevance_score(title + " " + snip, q) < 0.12 and local:
-                continue
-            lines.append(f"**{i}. {title}**")
-            lines.append(snip[:500])
-            if s.get("url"):
-                lines.append(f"[{s['url']}]({s['url']})")
+    # === ANSWER SECTION (always lead with a real answer) ===
+    lines.append("### Answer")
+    if local:
+        lines.append(local)
+        if points:
             lines.append("")
-    elif not local:
-        lines.append("### Answer")
-        lines.append(
-            "I could not find reliable on-topic web results for that exact wording. "
-            "Try a more specific finance question, for example:\n"
-            "- What is a margin call?\n"
-            "- How does CFD overnight financing work?\n"
-            "- How do I size a position for 1% equity risk?\n"
-            "- What does Sharpe ratio mean?"
-        )
+            lines.append("**Additional points from current research:**")
+            for p in points[:3]:
+                lines.append(f"- {p['sentence']}")
+    elif points:
+        # Synthesize from research: lead sentence + bullets
+        lines.append(points[0]["sentence"])
+        if len(points) > 1:
+            lines.append("")
+            lines.append("**Key points:**")
+            for p in points[1:]:
+                lines.append(f"- {p['sentence']}")
         lines.append("")
+        lines.append(
+            "_Synthesized from open-web sources related to your question. "
+            "Cross-check important decisions with primary data._"
+        )
+    else:
+        lines.append(
+            "I could not build a reliable on-topic answer from available sources for that wording.\n\n"
+            "Try asking more specifically, for example:\n"
+            "- What is a margin call and how do I avoid one?\n"
+            "- How does CFD long vs short financing work?\n"
+            "- How should I size a position for 1% equity risk?\n"
+            "- What is the difference between VaR and max drawdown?\n"
+            "- Explain liquidity risk for a hedge fund"
+        )
+    lines.append("")
 
-    # 3) Live quote only if user clearly asks about a ticker / price
+    # === SOURCES (collapsed detail, not the main answer) ===
+    useful_web = [s for s in web if _relevance_score((s.get("title") or "") + " " + (s.get("snippet") or ""), q) >= 0.12]
+    if useful_web:
+        lines.append("### Sources")
+        for i, s in enumerate(useful_web[:4], 1):
+            title = (s.get("title") or f"Source {i}").strip()
+            url = s.get("url") or ""
+            snip = (s.get("snippet") or "").strip()[:220]
+            lines.append(f"**{i}. {title}**")
+            if snip:
+                lines.append(f"_{snip}_")
+            if url:
+                lines.append(f"[Open source]({url})")
+            lines.append("")
+
+    # === Live quote when asked ===
     tokens = [t.strip(".,?$!").upper() for t in q.replace(",", " ").split()]
-    wants_price = any(w in ql for w in ["price", "quote", "trading at", "how much is", "last price"])
+    wants_price = any(w in ql for w in ["price", "quote", "trading at", "how much is", "last price", "worth"])
     for t in tokens:
-        if wants_price and 1 <= len(t) <= 5 and t.isalpha():
+        if wants_price and 2 <= len(t) <= 5 and t.isalpha():
             try:
                 qq = get_quote(t)
                 if qq and qq.get("price"):
@@ -763,26 +869,26 @@ def tutor_build_answer(question, history, state, use_portfolio=True):
             except Exception:
                 pass
 
-    # 4) Portfolio context only when decision-related or user asked
+    # === Decision support (only when relevant) ===
     decision_mode = any(w in ql for w in [
         "should i", "decide", "my portfolio", "my position", "size", "risk",
-        "enter", "exit", "hedge", "margin", "cut", "add to"
+        "enter", "exit", "hedge", "margin", "cut", "add to", "advice"
     ])
     if use_portfolio and decision_mode:
         blurb = portfolio_context_blurb(state)
         if blurb:
-            lines.append("### Your portfolio context")
+            lines.append("### Your book (context)")
             lines.append(blurb)
-            lines.append("")
-            lines.append("### Decision checklist")
-            lines.append("1. **Survival** — free cash / margin if the move gaps against you")
-            lines.append("2. **Size** — risk a small % of equity to your invalidation")
-            lines.append("3. **Liquidity** — can you exit under stress?")
-            lines.append("4. **Thesis + invalidation** — written before you click")
-            lines.append("5. **Process** — rule-based, not FOMO/revenge")
-            lines.append("")
+        lines.append("")
+        lines.append("### Decision checklist")
+        lines.append("1. **Survival** — free cash / margin if the move gaps against you")
+        lines.append("2. **Size** — risk a small % of equity to your invalidation")
+        lines.append("3. **Liquidity** — can you exit under stress?")
+        lines.append("4. **Thesis + invalidation** — written before you click")
+        lines.append("5. **Process** — rule-based, not FOMO/revenge")
+        lines.append("")
 
-    # 5) Prior chat only if user references it
+    # === Memory recall only when referenced ===
     if any(w in ql for w in ["earlier", "before", "last time", "we discussed", "you said", "remember"]):
         lines.append("### From earlier in this tutor chat")
         prior = [m for m in history if m["role"] in ("user", "assistant")][-6:]
@@ -795,7 +901,8 @@ def tutor_build_answer(question, history, state, use_portfolio=True):
             lines.append("No earlier tutor messages stored yet.")
         lines.append("")
 
-    lines.append("_Educational only — not investment advice._")
+    lines.append("---")
+    lines.append("_Educational finance tutor — not investment advice._")
     answer = "\n".join(lines).strip()
     for k, v in extract_memory_facts(q, answer):
         save_tutor_memory_fact(k, v)
@@ -1026,106 +1133,86 @@ def execute_order(state, symbol, side, qty, price, pos_type="SPOT", leverage=1.0
     return True, "Order executed successfully"
 
 # ============================================================
-# SIDEBAR
+# SIDEBAR – clean fund snapshot
 # ============================================================
-st.sidebar.markdown("## 🏦 HF Terminal Pro")
-st.sidebar.caption("Professional terminal · slate + green")
-
 current_equity = portfolio_value(state)
 pnl = current_equity - STARTING_CAPITAL
 pnl_pct = pnl / STARTING_CAPITAL * 100
 
-st.sidebar.metric("Total Equity", f"${current_equity:,.0f}", f"{pnl:+,.0f} ({pnl_pct:+.2f}%)")
-st.sidebar.metric("Available Cash", f"${state['cash']:,.0f}")
-st.sidebar.metric("Financing Paid", f"${state.get('financing_paid', 0):,.2f}")
-st.sidebar.metric("Margin Used", f"${total_margin_used(state):,.0f}")
-st.sidebar.metric("Trades Logged", f"{len(state.get('trade_history', []))}")
+st.sidebar.markdown("## 🏦 HF Terminal")
+st.sidebar.caption("Paper fund · real market data")
+
+st.sidebar.markdown("##### Portfolio")
+st.sidebar.metric("Equity", f"${current_equity:,.0f}", f"{pnl_pct:+.2f}%")
+st.sidebar.metric("Cash", f"${state['cash']:,.0f}")
+st.sidebar.metric("Margin used", f"${total_margin_used(state):,.0f}")
+st.sidebar.metric("Financing paid", f"${state.get('financing_paid', 0):,.2f}")
 
 if financing_today != 0:
-    st.sidebar.metric("Today's Financing", f"${financing_today:+,.2f}")
-
+    st.sidebar.caption(f"Today's financing: ${financing_today:+,.2f}")
 if st.session_state.get("margin_call_triggered"):
-    st.sidebar.error("⚠️ MARGIN CALL – Positions reduced")
+    st.sidebar.error("Margin call — positions reduced")
 
 st.sidebar.markdown("---")
-st.sidebar.markdown("### Navigate")
-st.sidebar.markdown("""
-Use the **top tabs** on the main screen:
-
-- 📊 **Dashboard** — opening hub + trading deck  
-- 💼 **Positions** — Spot & CFD books  
-- 📜 **Financing History**  
-- 📈 **Performance**  
-- 🧮 **Position Sizer**  
-- 🎮 **Crisis Manager** — Hard Mode · Training · QNT  
-- 📚 **Lessons** — knowledge & mindset  
-- ⚙️ **Settings & Export**
-""")
+st.sidebar.markdown("##### Quick guide")
+st.sidebar.markdown(
+    "1. **Trade** on Dashboard  \n"
+    "2. Check **Positions** & **Financing**  \n"
+    "3. Train in **Crisis** / **Tutor**  \n"
+    "4. Study **Lessons** on risk"
+)
 st.sidebar.markdown("---")
-st.sidebar.caption("SQLite database stores every trade, position, financing event & training answer.")
+st.sidebar.caption(f"{len(state.get('trade_history', []))} trades logged")
 if state.get("last_saved"):
-    st.sidebar.caption(f"DB: hf_terminal.db · Saved {state['last_saved'][:19].replace('T', ' ')}")
-reset_confirm = st.sidebar.checkbox("I understand this will wipe all history", value=False)
-if st.sidebar.button("⚠️ Reset Portfolio & Database", type="secondary", disabled=not reset_confirm):
-    st.session_state.state = default_state()
-    st.session_state.training_answers = {}
-    st.session_state.training_idx = 0
-    save_state(st.session_state.state)
-    st.rerun()
+    st.sidebar.caption(f"Saved {state['last_saved'][:16].replace('T', ' ')}")
+with st.sidebar.expander("Reset fund"):
+    reset_confirm = st.checkbox("Wipe all history", value=False)
+    if st.button("Reset portfolio", type="secondary", disabled=not reset_confirm):
+        st.session_state.state = default_state()
+        st.session_state.training_answers = {}
+        st.session_state.training_idx = 0
+        save_state(st.session_state.state)
+        st.rerun()
 
 # ============================================================
-# MAIN TABS
+# MAIN HEADER + TABS
 # ============================================================
-st.markdown("# 🏦 Hedge Fund Terminal Pro")
-st.caption("Spot · CFD · Asymmetric Financing · Margin Protection · Crisis Manager · QNT Drill")
-st.markdown("---")
+h1, h2 = st.columns([3, 1])
+with h1:
+    st.markdown("# Hedge Fund Terminal")
+    st.caption("Trade · manage risk · train under pressure · research with the Live Tutor")
+with h2:
+    st.metric("Equity", f"${current_equity:,.0f}", f"{pnl_pct:+.2f}%")
 
 tabs = st.tabs([
-    "📊 Dashboard",
-    "💼 Positions",
-    "📜 Financing History",
-    "📈 Performance",
-    "🧮 Position Sizer",
-    "🎮 Crisis Manager",
-    "📚 Lessons",
-    "🎓 Live Tutor",
-    "⚙️ Settings & Export"
+    "Home",
+    "Positions",
+    "Financing",
+    "Performance",
+    "Sizer",
+    "Crisis",
+    "Lessons",
+    "Tutor",
+    "Settings"
 ])
 
-# -------------------- DASHBOARD (OPENING HUB) --------------------
+# -------------------- HOME (trade + overview) --------------------
 with tabs[0]:
-    st.markdown("### Command Center")
-    st.caption("Opening hub — portfolio snapshot, every module, and the trading deck in one place.")
-    c1, c2, c3, c4 = st.columns(4)
-    c1.metric("Total Equity", f"${current_equity:,.0f}")
-    c2.metric("Cash", f"${state['cash']:,.0f}")
-    c3.metric("Financing Paid", f"${state.get('financing_paid',0):,.2f}")
-    c4.metric("Margin Used", f"${total_margin_used(state):,.0f}")
-
     if financing_today != 0:
         st.info(f"Overnight financing applied: **${financing_today:+,.2f}**")
     if st.session_state.get("margin_call_triggered"):
-        st.error("Margin call triggered — some CFD positions were automatically reduced.")
+        st.error("Margin call — some CFD positions were reduced automatically.")
 
-    st.markdown("#### All Modules")
-    m1, m2, m3, m4 = st.columns(4)
-    with m1:
-        st.markdown("**📊 Dashboard**  \nThis hub · equity snapshot")
-        st.markdown("**💼 Positions**  \nSpot & CFD books, live P&L")
-    with m2:
-        st.markdown("**📜 Financing History**  \nLong/short CFD carry log")
-        st.markdown("**📈 Performance**  \nEquity curve & stats")
-    with m3:
-        st.markdown("**🧮 Position Sizer**  \nRisk-based sizing")
-        st.markdown("**🎮 Crisis Manager**  \nUnlimited sim · reasoning grades · QNT")
-    with m4:
-        st.markdown("**📚 Lessons**  \nHF knowledge & crisis mindset")
-        st.markdown("**🎓 Live Tutor**  \nWeb research · chat memory · decisions")
-        st.markdown("**⚙️ Settings & Export**  \nRates, limits, CSV · SQLite")
+    # Compact KPI row
+    k1, k2, k3, k4, k5 = st.columns(5)
+    k1.metric("Equity", f"${current_equity:,.0f}")
+    k2.metric("Cash", f"${state['cash']:,.0f}")
+    k3.metric("Open positions", f"{len(state.get('positions', {}))}")
+    k4.metric("Margin used", f"${total_margin_used(state):,.0f}")
+    k5.metric("Trades", f"{len(state.get('trade_history', []))}")
 
-    st.markdown("---")
-    st.markdown("### ⚡ Trading Deck")
-    st.caption("Trade from the opening screen. Spot or CFD · live quotes · every order saved to the database.")
+    st.markdown("### Trade")
+    st.caption("Spot (full cash) or CFD (margin + financing). Orders save to the database.")
 
     td1, td2, td3, td4 = st.columns([1.2, 1, 1, 1.2])
     with td1:
@@ -1225,7 +1312,7 @@ with tabs[0]:
 with tabs[1]:
     st.subheader("Open Positions – Spot & CFD Books")
     if not state["positions"]:
-        st.info("No open positions. Place trades from the sidebar.")
+        st.info("No open positions yet. Place a trade on the **Home** tab.")
     else:
         rows = []
         for key, pos in state["positions"].items():
@@ -2077,30 +2164,202 @@ Hedge funds routinely use:
 This simulator deliberately models asymmetric CFD financing and margin calls so you feel these realities.
         """)
 
-    with st.expander("6. Risk Management Practices (How Professionals Actually Think)"):
+    with st.expander("6. Risk Management Practices (How Professionals Actually Think)", expanded=True):
         st.markdown("""
-Risk management in a real fund is multi-layered and deliberately boring until it is not.
+Risk management in a real fund is multi-layered and deliberately boring until it is not.  
+**Edge is optional. Survival is not.**
 
-**Position level**  
-Every idea has a maximum size, a thesis, a list of what would invalidate it, and an exit plan. Liquidity is treated as a first-class constraint: “How many days to get out under stressed volume?” matters more than the spreadsheet Sharpe.
+**Three layers of risk control**
 
-**Book / Portfolio level**  
-Gross exposure, net exposure, beta, sector and factor concentrations are monitored continuously. Stress tests and scenario analysis (historical and hypothetical) are run regularly. Correlation is assumed to rise in crises; diversification is never taken for granted.
+**1) Position level**  
+Every idea needs: thesis, invalidation, max size, exit plan, and a liquidity estimate under stress.  
+Ask: *“If this gaps 15% against me overnight, do I still exist?”*
 
-**Fund level**  
-Hard and soft drawdown limits, leverage caps, and liquidity buckets exist. Redemption terms are designed to match the liquidity of the assets. Counterparty exposure (especially prime-broker concentration) is actively managed.
+**2) Book / portfolio level**  
+Monitor gross exposure, net exposure, beta, sector and factor concentrations continuously.  
+Run stress tests and scenarios. Assume correlations rise in crises — calm-market diversification is not a guarantee.
+
+**3) Fund level**  
+Hard/soft drawdown limits, leverage caps, liquidity buckets, redemption design matched to asset liquidity, and prime-broker / counterparty limits.
 
 **Process over prediction**  
-The best risk cultures treat pre-committed rules as more reliable than the manager’s real-time judgment under stress. Automatic de-risking triggers, authority matrices when the CIO is unavailable, and independent risk officers with real power are features, not bureaucracy.
+Pre-committed rules beat real-time judgment under adrenaline. Automatic de-risk triggers, clear authority when the CIO is offline, and an independent risk function with real power are strengths — not bureaucracy.
 
-**What actually kills funds**  
+**What actually kills funds**
 - Leverage + sudden margin or financing changes  
-- Illiquid positions sized as if they were liquid  
-- Crowded trades exiting simultaneously  
+- Illiquid positions sized as if liquid  
+- Crowded trades exiting together  
 - Abandoning rules after a losing streak  
-- Ignoring financing and borrow costs  
+- Ignoring financing, borrow, and gap risk  
 
-The Crisis Manager and Decision Training Bank exist to make these realities visceral.
+Use **Crisis Manager** and the **Decision Training Bank** to rehearse these failures before markets force the lesson.
+        """)
+
+    with st.expander("6b. Types of Risk a Hedge Fund Must Manage", expanded=True):
+        st.markdown("""
+Professionals name risks so they can measure and limit them. Vague “being careful” is not a system.
+
+| Risk type | Meaning | Typical controls |
+|-----------|---------|------------------|
+| **Market risk** | Loss from price moves (beta, factors, directional bets) | Net/gross limits, beta caps, hedges, stop/invalidation rules |
+| **Idiosyncratic / single-name risk** | One position blows up | Max position %, name concentration limits, thesis + exit plan |
+| **Liquidity risk** | Cannot exit without large slippage | Days-to-exit under stress, ADV limits, liquidity buckets |
+| **Leverage / financing risk** | Margin calls, rate spikes, borrow recall | Leverage caps, free-cash buffer, financing stress tests |
+| **Credit / counterparty risk** | PB, broker, OTC counterparty fails or tightens terms | Diversify PBs, collateral monitoring, exposure limits |
+| **Operational risk** | Errors, fraud, system failure, bad settlement | Controls, reconciliation, dual authority, disaster recovery |
+| **Model risk** | Wrong model, bad assumptions, regime break | Simple fallback rules, stress beyond the model, human override |
+| **Crowding risk** | Everyone holds the same trade | Positioning awareness, capacity limits, exit plan for herd exits |
+| **Gap / event risk** | Overnight or halt moves past your stop | Smaller size into events, options hedges, avoid binary-all-in bets |
+| **Behavioural risk** | FOMO, revenge, denial under P&L stress | Pre-commitment, loss limits, cool-downs, process journals |
+| **Redemption / liability risk** | Investors withdraw when assets are illiquid | Gates, notice periods, cash buffer, asset-liability matching |
+
+**Practical rule:** If you cannot name the dominant risk of a position in one sentence, you are not ready to size it.
+        """)
+
+    with st.expander("6c. Core Risk Metrics & How to Read Them"):
+        st.markdown("""
+Metrics are tools, not truth. Use them to constrain behaviour.
+
+**Exposure metrics**
+- **Gross exposure** = long % + short % (total risk-on footprint)  
+- **Net exposure** = long % − short % (directional bias)  
+- **Beta-adjusted exposure** = exposure scaled by sensitivity to the market  
+
+**Volatility & path metrics**
+- **Volatility (σ)** — dispersion of returns; higher σ → smaller size for same risk budget  
+- **Drawdown** — peak-to-trough equity decline; max drawdown is the worst historical hole  
+- **VaR (Value at Risk)** — estimated loss not expected to be exceeded with X% confidence over a horizon  
+  - Useful for scale; **dangerous** if treated as a maximum loss (tails are fatter than models)  
+- **Expected Shortfall / CVaR** — average loss *beyond* VaR; better for tail awareness  
+
+**Efficiency metrics (after the fact)**
+- **Sharpe** = excess return / volatility (does not capture crash risk well)  
+- **Sortino** = excess return / downside volatility  
+- **Calmar** ≈ return / max drawdown  
+
+**Liquidity metrics**
+- **ADV participation** — % of average daily volume your exit would need  
+- **Days to liquidate** under normal vs stressed volume assumptions  
+
+**How professionals use metrics**
+1. Set **limits** (hard/soft) on gross, net, name, sector, drawdown  
+2. **Stress** the book: −10% / −20% market, factor shocks, liquidity freeze  
+3. Compare risk **taken** vs risk **budgeted** every day  
+4. Never let a pretty Sharpe justify an unbounded left tail  
+
+**Remember:** A strategy can look great on Sharpe and still die on one gap. Path and leverage matter as much as average return.
+        """)
+
+    with st.expander("6d. Risk Limits Framework (Building Your Own Rules)"):
+        st.markdown("""
+A real risk framework is written *before* stress, not during it.
+
+**Example personal / pod limits (illustrative — tune to your mandate)**
+
+| Limit | Example soft limit | Example hard limit |
+|-------|--------------------|--------------------|
+| Risk per idea | 0.5–1.0% of equity to invalidation | 1.5–2.0% max |
+| Single-name gross | 5–8% of equity | 10–12% |
+| Net market exposure | ±30–50% | ±70% |
+| Gross exposure | 150–250% | 300%+ only with explicit approval |
+| Daily loss | −1% to −1.5% → stop new risk | −2% to −3% → mandatory flat/reduce |
+| Drawdown from peak | −5% review | −10% to −15% auto de-risk / capital cut |
+| Liquidity | Exit ≤ 1–2 days ADV under stress for core book | No “hope” exits on illiquids without side-pocket logic |
+
+**Soft vs hard limits**
+- **Soft:** triggers review, reduced size, mandatory journal  
+- **Hard:** system or process forces cut — no debate in the moment  
+
+**Position sizing formula (practical)**  
+$$
+\\text{Size} = \\frac{\\text{Equity} \\times \\text{Risk \\%}}{\\text{Entry} - \\text{Invalidation}}
+$$  
+If volatility doubles, either widen the risk budget (usually no) or **cut size**.
+
+**Pre-trade checklist (risk lens)**
+1. Max loss in $ and % if invalidation hits  
+2. Gap scenario 2× normal stop — still survivable?  
+3. Portfolio impact: correlated names already large?  
+4. Financing / margin if held through stress?  
+5. Exit liquidity if volume halves?  
+
+**Post-loss protocol**
+1. No increase in risk for N hours/days  
+2. Re-mark the thesis from scratch  
+3. Reduce size if volatility regime changed  
+4. Log the bias that tried to appear (revenge, denial, FOMO)  
+
+Write your limits once. Obey them when P&L hurts. That is the job.
+        """)
+
+    with st.expander("6e. Liquidity, Leverage & Tail Risk (Deep Dive)"):
+        st.markdown("""
+These three interact. Most fund deaths are a combination, not a single factor.
+
+**Liquidity risk**
+- Assets are liquid until many holders sell at once  
+- Your exit *is* the market impact if the trade is crowded  
+- Match **investor redemption terms** to **asset liquidity** or prepare gates/side pockets  
+- Always hold a **cash / margin buffer** sized for a bad week, not a normal day  
+
+**Leverage risk**
+- Leverage shortens the time you have to be right  
+- Financing rates and haircuts can change overnight  
+- Forced deleveraging turns a manageable loss into a spiral  
+- Rule of thumb: if you need high leverage for the return to look acceptable, the edge is probably too thin  
+
+**Tail risk**
+- Markets gap; stops do not always fill at the stop  
+- “100-year” events cluster more often than Gaussian models imply  
+- Options, smaller size, and diversification of *failure modes* (not just tickers) are the real hedges  
+- Ask: *What is the scenario that kills the fund in 48 hours?* Size so that scenario is uncomfortable, not fatal  
+
+**Integrated stress questions (run weekly)**
+1. Market −15%, credit spreads wide, volume −50%: remaining free margin?  
+2. Top 3 longs gap −20% overnight: equity impact?  
+3. PB raises haircuts 20%: what must you sell first?  
+4. 20% of capital redeems with 30 days notice: can you pay without fire sale?  
+
+**Crisis hierarchy (again, on purpose)**  
+1. Fund / margin the book  
+2. Cut irreversible risk  
+3. Communicate facts  
+4. Only then hunt opportunity  
+
+If you remember nothing else about risk management, remember that order.
+        """)
+
+    with st.expander("6f. Risk Management Playbook for This Simulator"):
+        st.markdown("""
+Translate theory into habits inside **HF Terminal Pro**.
+
+**When placing Spot or CFD trades**
+- Use **Position Sizer** with a fixed risk % (start 0.5–1%)  
+- Prefer clear invalidation; do not size on hope  
+- For CFDs: account for **financing** and higher gap risk from leverage  
+
+**Daily**
+- Check free cash vs margin used  
+- Note open CFD financing drift  
+- If equity is −3% or worse from recent peak, cut new risk until review  
+
+**Weekly**
+- Review concentration (top names, sector)  
+- One stress: “What if my largest 3 positions gap 10% against me?”  
+- Journal one process win and one process miss  
+
+**In Crisis Manager**
+- Practice writing *why* before lock-in (survival + size + rule)  
+- Treat blow-ups as tuition — read the teaching notes  
+- Run unlimited simulations until de-risking under stress feels automatic  
+
+**Tutor prompts for risk study**
+- “Explain liquidity risk vs market risk”  
+- “How do I size a trade for 1% equity risk?”  
+- “What is a margin call and how do I avoid one?”  
+- “Difference between VaR and max drawdown”  
+
+Risk skill is a muscle. This app is a gym — use it on purpose.
         """)
 
     with st.expander("7. Operations, Liquidity & Redemptions"):
@@ -2819,8 +3078,8 @@ This simulator is an independent educational project and is **not** affiliated w
 
 # -------------------- LIVE TUTOR --------------------
 with tabs[7]:
-    st.subheader("🎓 Live Finance Tutor")
-    st.caption("Ask anything about markets, risk, CFDs, macro, or decision-making. Pulls web research, uses your portfolio context, and remembers past chats.")
+    st.subheader("Live Finance Tutor")
+    st.caption("Ask a clear finance question. Gets a direct answer first (built-in knowledge + web research), then sources. Remembers this chat.")
 
     if "tutor_messages" not in st.session_state:
         st.session_state.tutor_messages = load_tutor_messages()
