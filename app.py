@@ -21,178 +21,132 @@ st.set_page_config(
 )
 
 # ============================================================
-# THEME – Purple / Black / Blue
+# THEME – Professional terminal (slate + green accent)
 # ============================================================
 st.markdown("""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
 
 html, body, [class*="css"] {
-    font-family: 'Inter', sans-serif;
+    font-family: 'IBM Plex Sans', system-ui, sans-serif;
 }
 
-/* Main background */
 .stApp {
-    background: linear-gradient(160deg, #0a0a0f 0%, #12101a 40%, #0d1117 100%);
-    color: #e8e6f0;
+    background-color: #0b0f14;
+    color: #e6edf3;
 }
 
-/* Sidebar */
 section[data-testid="stSidebar"] {
-    background: linear-gradient(180deg, #110e1a 0%, #0c0a12 100%) !important;
-    border-right: 1px solid #2a2040;
+    background-color: #0e1319 !important;
+    border-right: 1px solid #1e2a36;
 }
-section[data-testid="stSidebar"] .stMarkdown, 
-section[data-testid="stSidebar"] label,
-section[data-testid="stSidebar"] span {
-    color: #d4d0e8 !important;
+section[data-testid="stSidebar"] * {
+    color: #c9d4de !important;
 }
 
-/* Metrics – glass cards */
 div[data-testid="stMetric"] {
-    background: linear-gradient(145deg, rgba(88, 28, 135, 0.25), rgba(30, 27, 50, 0.9));
-    padding: 16px 18px;
-    border-radius: 12px;
-    border: 1px solid rgba(139, 92, 246, 0.35);
-    box-shadow: 0 4px 20px rgba(88, 28, 135, 0.15);
+    background: #121a22;
+    padding: 14px 16px;
+    border-radius: 8px;
+    border: 1px solid #243140;
 }
 div[data-testid="stMetric"] label {
-    color: #a78bfa !important;
-    font-size: 0.8rem !important;
-    font-weight: 500 !important;
+    color: #8b9cab !important;
+    font-size: 0.75rem !important;
+    font-weight: 600 !important;
     text-transform: uppercase;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.05em;
 }
 div[data-testid="stMetric"] [data-testid="stMetricValue"] {
-    color: #f5f3ff !important;
-    font-weight: 700 !important;
+    color: #e6edf3 !important;
+    font-family: 'IBM Plex Mono', monospace !important;
+    font-weight: 600 !important;
 }
 
-/* Tabs */
 .stTabs [data-baseweb="tab-list"] {
-    gap: 6px;
-    background: transparent;
+    gap: 4px;
+    border-bottom: 1px solid #1e2a36;
 }
 .stTabs [data-baseweb="tab"] {
-    background: rgba(30, 20, 50, 0.7);
-    border-radius: 10px 10px 0 0;
-    border: 1px solid rgba(139, 92, 246, 0.2);
-    border-bottom: none;
-    color: #c4b5fd;
-    padding: 10px 18px;
+    background: transparent;
+    border-radius: 6px 6px 0 0;
+    color: #8b9cab;
+    padding: 8px 14px;
     font-weight: 500;
 }
 .stTabs [aria-selected="true"] {
-    background: linear-gradient(180deg, rgba(109, 40, 217, 0.45), rgba(30, 20, 50, 0.9)) !important;
-    color: #f5f3ff !important;
-    border-color: rgba(139, 92, 246, 0.55) !important;
+    background: #121a22 !important;
+    color: #3ddc97 !important;
+    border-bottom: 2px solid #3ddc97 !important;
 }
 
-/* Expanders */
 div[data-testid="stExpander"] {
-    background: rgba(22, 18, 35, 0.85);
-    border: 1px solid rgba(109, 40, 217, 0.3);
-    border-radius: 12px;
-    margin-bottom: 8px;
-}
-div[data-testid="stExpander"] summary {
-    color: #ddd6fe !important;
-    font-weight: 600;
+    background: #121a22;
+    border: 1px solid #243140;
+    border-radius: 8px;
+    margin-bottom: 6px;
 }
 
-/* Buttons */
 .stButton > button {
-    background: linear-gradient(135deg, #6d28d9 0%, #4c1d95 50%, #1e3a5f 100%) !important;
-    color: #f5f3ff !important;
-    border: 1px solid rgba(167, 139, 250, 0.4) !important;
-    border-radius: 10px !important;
+    background: #1a3d32 !important;
+    color: #3ddc97 !important;
+    border: 1px solid #2a5c4a !important;
+    border-radius: 6px !important;
     font-weight: 600 !important;
-    padding: 0.5rem 1.2rem !important;
-    transition: all 0.2s ease !important;
-    box-shadow: 0 2px 12px rgba(109, 40, 217, 0.25);
 }
 .stButton > button:hover {
-    background: linear-gradient(135deg, #7c3aed 0%, #5b21b6 50%, #2563eb 100%) !important;
-    border-color: #a78bfa !important;
-    box-shadow: 0 4px 20px rgba(109, 40, 217, 0.4);
-    transform: translateY(-1px);
+    background: #214a3d !important;
+    border-color: #3ddc97 !important;
 }
-.stButton > button[kind="secondary"] {
-    background: rgba(30, 20, 50, 0.8) !important;
-    border: 1px solid rgba(139, 92, 246, 0.35) !important;
+.stButton > button[kind="primary"] {
+    background: #0f766e !important;
+    color: #ecfdf5 !important;
+    border: 1px solid #14b8a6 !important;
 }
 
-/* Primary-looking inputs */
 .stTextInput > div > div > input,
 .stNumberInput > div > div > input,
-.stSelectbox > div > div {
-    background: rgba(20, 16, 32, 0.9) !important;
-    border: 1px solid rgba(109, 40, 217, 0.35) !important;
-    border-radius: 8px !important;
-    color: #e8e6f0 !important;
-}
-.stTextInput > div > div > input:focus,
-.stNumberInput > div > div > input:focus {
-    border-color: #8b5cf6 !important;
-    box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.25) !important;
+.stTextArea textarea {
+    background: #0e1319 !important;
+    border: 1px solid #2a3a4a !important;
+    border-radius: 6px !important;
+    color: #e6edf3 !important;
+    font-family: 'IBM Plex Mono', monospace !important;
 }
 
-/* Radio / select */
-.stRadio > div {
-    background: rgba(22, 18, 35, 0.5);
-    border-radius: 10px;
-    padding: 6px 10px;
-}
-
-/* Info / success / error boxes */
-div[data-testid="stAlert"] {
-    border-radius: 10px;
-    border-left-width: 4px;
-}
-
-/* Headers */
 h1, h2, h3 {
-    color: #f5f3ff !important;
-    font-weight: 700 !important;
+    color: #e6edf3 !important;
+    font-weight: 600 !important;
 }
 h1 {
-    background: linear-gradient(90deg, #c4b5fd, #60a5fa);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+    border-left: 3px solid #3ddc97;
+    padding-left: 12px;
 }
 
-/* Dataframes */
 .stDataFrame {
-    border: 1px solid rgba(109, 40, 217, 0.25);
-    border-radius: 10px;
-    overflow: hidden;
+    border: 1px solid #243140;
+    border-radius: 8px;
 }
 
-/* Slider */
-.stSlider > div > div > div {
-    background: #6d28d9 !important;
-}
-
-/* Progress bar */
 .stProgress > div > div > div {
-    background: linear-gradient(90deg, #6d28d9, #3b82f6) !important;
+    background: #3ddc97 !important;
+}
+.stSlider > div > div > div {
+    background: #3ddc97 !important;
 }
 
-/* Caption */
-.stCaption, [data-testid="stCaption"] {
-    color: #9ca3af !important;
-}
+hr { border-color: #1e2a36 !important; }
 
-/* Divider */
-hr {
-    border-color: rgba(109, 40, 217, 0.25) !important;
-}
-
-/* Plotly chart container */
 .js-plotly-plot {
-    border-radius: 12px;
-    border: 1px solid rgba(109, 40, 217, 0.2);
+    border-radius: 8px;
+    border: 1px solid #243140;
+}
+
+/* Tighter main padding */
+.block-container {
+    padding-top: 1.2rem;
+    padding-bottom: 2rem;
+    max-width: 1400px;
 }
 </style>
 """, unsafe_allow_html=True)
@@ -591,190 +545,258 @@ def save_tutor_memory_fact(key, value):
         conn.commit()
         conn.close()
 
-def web_research(query, max_results=6):
-    """Fetch finance/research snippets from the open web (no API key required)."""
+def _relevance_score(text, question):
+    """Score how related a snippet is to the question (simple keyword overlap)."""
+    if not text or not question:
+        return 0.0
+    stop = {"the", "a", "an", "is", "are", "of", "to", "in", "on", "for", "and", "or", "what", "how", "why", "do", "does", "can", "i", "my", "me", "it", "this", "that", "with", "about"}
+    q_words = {w for w in "".join(ch.lower() if ch.isalnum() else " " for ch in question).split() if len(w) > 2 and w not in stop}
+    t_words = set("".join(ch.lower() if ch.isalnum() else " " for ch in text).split())
+    if not q_words:
+        return 0.0
+    hit = len(q_words & t_words)
+    return hit / max(len(q_words), 1)
+
+def local_finance_knowledge(question):
+    """Accurate built-in answers for common finance/HF topics (used before web)."""
+    q = (question or "").lower()
+    kb = [
+        (["margin call", "margin calls"],
+         "**Margin call** means your broker requires more cash or collateral because losses reduced equity below the required margin. "
+         "If you cannot meet it, positions are reduced or closed. Prevention: lower leverage, keep free cash buffer, size for stressed moves."),
+        (["cfd financing", "overnight financing", "swap rate", "long vs short cfd", "cfd long", "cfd short"],
+         "**CFD financing** is the overnight cost (or credit) of holding a leveraged CFD. "
+         "Long CFDs usually **pay** a financing rate (borrow-like cost). Short CFDs may **receive** a smaller credit or still pay, depending on the broker and the underlying. "
+         "Cost ≈ notional × (annual rate / 365) × days held. It is real P&L — not a fee you can ignore."),
+        (["what is a cfd", "contract for difference", "cfds"],
+         "A **CFD (Contract for Difference)** lets you trade price moves of an asset without owning it. You post margin, not full notional. "
+         "Pros: leverage, long/short flexibility. Cons: financing costs, counterparty risk, gap risk, and possible margin calls."),
+        (["sharpe ratio", "sharpe"],
+         "The **Sharpe ratio** measures excess return per unit of volatility: (Return − Risk-free rate) / StdDev of returns. "
+         "Higher is better, but it assumes roughly stable volatility and does not capture crash/tail risk well."),
+        (["drawdown", "max drawdown"],
+         "**Drawdown** is the peak-to-trough decline in equity. **Max drawdown** is the worst such decline over a period. "
+         "Professionals manage size and hedges to keep drawdowns survivable for LPs and for their own decision quality."),
+        (["position sizing", "how much to risk", "risk per trade", "kelly"],
+         "Common **position sizing**: risk a small fixed % of equity (e.g. 0.5–1%) to your stop/invalidation. "
+         "Size = (equity × risk%) / (entry − stop). Fractional Kelly is another approach but full Kelly is usually too aggressive for funds."),
+        (["hedge fund", "what is a hedge fund"],
+         "A **hedge fund** is a private investment vehicle for sophisticated investors that seeks absolute returns using flexible strategies "
+         "(long/short, macro, arb, etc.), often with leverage and less disclosure than mutual funds. Fees historically followed “2 and 20” structures (varies widely now)."),
+        (["leverage"],
+         "**Leverage** amplifies gains and losses. In CFDs/futures it is built into margin. Risk is not just “% move × size” — "
+         "include financing, gaps, and forced deleveraging. High leverage in crises is a primary failure mode."),
+        (["correlation", "diversification"],
+         "**Diversification** helps only when correlations stay low. In crises, correlations often rise toward 1 — so calm-market diversification can fail when you need it most."),
+        (["stop loss", "invalidation"],
+         "A **stop** is a price (or rule) that exits the trade. Better practice: define **invalidation** (price, time, or event) before entry, and size so a stop-out is tolerable."),
+    ]
+    for keys, ans in kb:
+        if any(k in q for k in keys):
+            return ans
+    return None
+
+def web_research(query, max_results=5):
+    """Fetch on-topic web snippets; filter low-relevance noise."""
     results = []
     q = (query or "").strip()
     if not q:
         return results
 
-    # 1) DuckDuckGo Instant Answer API
+    # Prefer duckduckgo_search text results (usually more relevant than Instant Answer)
     try:
-        import urllib.parse, urllib.request
-        url = "https://api.duckduckgo.com/?" + urllib.parse.urlencode({
-            "q": q, "format": "json", "no_html": 1, "skip_disambig": 1
-        })
-        req = urllib.request.Request(url, headers={"User-Agent": "HFTerminalTutor/1.0"})
-        with urllib.request.urlopen(req, timeout=8) as resp:
-            data = json.loads(resp.read().decode("utf-8", errors="ignore"))
-        if data.get("AbstractText"):
-            results.append({
-                "title": data.get("Heading") or "Overview",
-                "snippet": data.get("AbstractText"),
-                "url": data.get("AbstractURL") or data.get("AbstractSource") or "",
-            })
-        for t in (data.get("RelatedTopics") or [])[:4]:
-            if isinstance(t, dict) and t.get("Text"):
+        from duckduckgo_search import DDGS
+        with DDGS() as ddgs:
+            for r in ddgs.text(q, max_results=max_results + 3):
                 results.append({
-                    "title": (t.get("Text") or "")[:80],
-                    "snippet": t.get("Text"),
-                    "url": t.get("FirstURL") or "",
+                    "title": r.get("title") or "",
+                    "snippet": r.get("body") or r.get("snippet") or "",
+                    "url": r.get("href") or r.get("link") or "",
                 })
     except Exception:
         pass
 
-    # 2) Optional duckduckgo_search package if installed
-    if len(results) < 3:
-        try:
-            from duckduckgo_search import DDGS
-            with DDGS() as ddgs:
-                for r in ddgs.text(q, max_results=max_results):
-                    results.append({
-                        "title": r.get("title") or "",
-                        "snippet": r.get("body") or r.get("snippet") or "",
-                        "url": r.get("href") or r.get("link") or "",
-                    })
-        except Exception:
-            pass
-
-    # 3) Wikipedia summary fallback for definitions
+    # DuckDuckGo Instant Answer only if still thin
     if len(results) < 2:
         try:
             import urllib.parse, urllib.request
-            title = urllib.parse.quote(q.replace(" ", "_"))
+            url = "https://api.duckduckgo.com/?" + urllib.parse.urlencode({
+                "q": q, "format": "json", "no_html": 1, "skip_disambig": 1
+            })
+            req = urllib.request.Request(url, headers={"User-Agent": "HFTerminalTutor/1.0"})
+            with urllib.request.urlopen(req, timeout=8) as resp:
+                data = json.loads(resp.read().decode("utf-8", errors="ignore"))
+            if data.get("AbstractText"):
+                results.append({
+                    "title": data.get("Heading") or "Overview",
+                    "snippet": data.get("AbstractText"),
+                    "url": data.get("AbstractURL") or "",
+                })
+        except Exception:
+            pass
+
+    # Wikipedia only for short definition-style queries
+    words = q.split()
+    if len(results) < 2 and len(words) <= 6:
+        try:
+            import urllib.parse, urllib.request
+            # Prefer finance-flavored title if needed
+            wiki_q = q
+            title = urllib.parse.quote(wiki_q.replace(" ", "_"))
             wurl = f"https://en.wikipedia.org/api/rest_v1/page/summary/{title}"
             req = urllib.request.Request(wurl, headers={"User-Agent": "HFTerminalTutor/1.0"})
             with urllib.request.urlopen(req, timeout=6) as resp:
                 w = json.loads(resp.read().decode("utf-8", errors="ignore"))
-            if w.get("extract"):
+            extract = w.get("extract") or ""
+            if extract and _relevance_score(extract, q) >= 0.2:
                 results.append({
                     "title": w.get("title") or "Wikipedia",
-                    "snippet": w.get("extract"),
+                    "snippet": extract,
                     "url": (w.get("content_urls") or {}).get("desktop", {}).get("page") or "",
                 })
         except Exception:
             pass
 
-    # de-dupe by snippet prefix
-    seen, clean = set(), []
+    # Relevance filter + de-dupe
+    scored = []
+    seen = set()
     for r in results:
-        key = (r.get("snippet") or "")[:60]
-        if key and key not in seen:
-            seen.add(key)
-            clean.append(r)
-    return clean[:max_results]
+        text = f"{r.get('title','')} {r.get('snippet','')}"
+        key = (r.get("snippet") or "")[:50]
+        if not key or key in seen:
+            continue
+        score = _relevance_score(text, q)
+        if score < 0.15 and len(results) > 2:
+            continue
+        seen.add(key)
+        scored.append((score, r))
+    scored.sort(key=lambda x: -x[0])
+    return [r for _, r in scored[:max_results]]
 
 def portfolio_context_blurb(state):
     try:
         eq = portfolio_value(state)
         pos_n = len(state.get("positions") or {})
-        names = []
-        for p in list((state.get("positions") or {}).values())[:8]:
-            names.append(f"{p.get('symbol')}({p.get('type')})")
+        names = [f"{p.get('symbol')}({p.get('type')})" for p in list((state.get("positions") or {}).values())[:6]]
         return (
-            f"User portfolio context: equity≈${eq:,.0f}, cash≈${state.get('cash',0):,.0f}, "
-            f"open positions={pos_n}" + (f" [{', '.join(names)}]" if names else "") +
-            f", financing paid≈${state.get('financing_paid',0):,.2f}."
+            f"Your book: equity ≈ ${eq:,.0f} · cash ≈ ${state.get('cash',0):,.0f} · "
+            f"positions = {pos_n}" + (f" ({', '.join(names)})" if names else "")
         )
     except Exception:
-        return "Portfolio context unavailable."
+        return ""
 
 def extract_memory_facts(question, answer):
-    """Lightweight memory: remember preferred topics / symbols mentioned."""
     facts = []
     q = (question + " " + answer).upper()
     for sym in ["AAPL", "MSFT", "NVDA", "TSLA", "AMZN", "META", "GOOG", "BTC", "ETH", "SPY", "QQQ"]:
         if sym in q:
             facts.append(("interest_symbol_" + sym, sym))
-    for topic in ["CFD", "MARGIN", "SHARPE", "DRAWDOWN", "LEVERAGE", "CAPM", "OPTIONS", "MACRO"]:
+    for topic in ["CFD", "MARGIN", "SHARPE", "DRAWDOWN", "LEVERAGE", "CAPM", "OPTIONS", "MACRO", "HEDGE"]:
         if topic in q:
             facts.append(("interest_topic_" + topic.lower(), topic.lower()))
     return facts
 
-def tutor_build_answer(question, history, state):
-    """Build a research-backed tutor response with memory awareness."""
+def tutor_build_answer(question, history, state, use_portfolio=True):
+    """Focused tutor: local knowledge first, then filtered web research, minimal noise."""
     q = (question or "").strip()
-    sources = web_research(q if "finance" in q.lower() or "market" in q.lower() else q + " finance investing", max_results=6)
+    if not q:
+        return "Please ask a specific finance or markets question.", []
 
-    # Conversation memory: pull recent user themes
-    memory = load_tutor_memory()
-    mem_bits = []
-    for k, v in list(memory.items())[:12]:
-        mem_bits.append(v)
-    hist_bits = []
-    for m in history[-6:]:
-        if m["role"] == "user":
-            hist_bits.append(m["content"][:160])
+    ql = q.lower()
+    lines = []
+    sources = []
 
-    # Live quote if a ticker-like token appears
-    quote_blurb = ""
-    tokens = [t.strip(".,?$").upper() for t in q.replace(",", " ").split()]
+    # 1) Direct local knowledge (most reliable for core concepts)
+    local = local_finance_knowledge(q)
+    if local:
+        lines.append("### Answer")
+        lines.append(local)
+        lines.append("")
+
+    # 2) Targeted web query (don't pollute with random "finance investing")
+    search_q = q
+    if not any(w in ql for w in ["finance", "invest", "market", "stock", "trading", "fund", "cfd", "option", "bond", "fed", "rate"]):
+        # only add domain hint for vague non-finance-looking queries
+        if not local:
+            search_q = q + " finance"
+    web = web_research(search_q, max_results=5)
+    sources.extend(web)
+
+    if web:
+        lines.append("### Supporting research")
+        for i, s in enumerate(web, 1):
+            title = (s.get("title") or f"Source {i}").strip()
+            snip = (s.get("snippet") or "").strip()
+            if not snip:
+                continue
+            # Skip if clearly unrelated (extra guard)
+            if _relevance_score(title + " " + snip, q) < 0.12 and local:
+                continue
+            lines.append(f"**{i}. {title}**")
+            lines.append(snip[:500])
+            if s.get("url"):
+                lines.append(f"[{s['url']}]({s['url']})")
+            lines.append("")
+    elif not local:
+        lines.append("### Answer")
+        lines.append(
+            "I could not find reliable on-topic web results for that exact wording. "
+            "Try a more specific finance question, for example:\n"
+            "- What is a margin call?\n"
+            "- How does CFD overnight financing work?\n"
+            "- How do I size a position for 1% equity risk?\n"
+            "- What does Sharpe ratio mean?"
+        )
+        lines.append("")
+
+    # 3) Live quote only if user clearly asks about a ticker / price
+    tokens = [t.strip(".,?$!").upper() for t in q.replace(",", " ").split()]
+    wants_price = any(w in ql for w in ["price", "quote", "trading at", "how much is", "last price"])
     for t in tokens:
-        if 1 <= len(t) <= 5 and t.isalpha():
+        if wants_price and 1 <= len(t) <= 5 and t.isalpha():
             try:
                 qq = get_quote(t)
                 if qq and qq.get("price"):
-                    quote_blurb = f"\n\n**Live quote ({qq.get('symbol', t)}):** last ≈ **${qq['price']:,.4f}**"
-                    sources.append({"title": f"Live quote {t}", "snippet": f"Price {qq['price']}", "url": "yfinance"})
+                    lines.append(f"**Live quote ({qq.get('symbol', t)}):** ≈ **${qq['price']:,.4f}**")
+                    sources.append({"title": f"Live {t}", "snippet": str(qq["price"]), "url": "yfinance"})
                     break
             except Exception:
                 pass
 
-    # Decision-support framing if question looks like advice
-    decision_mode = any(w in q.lower() for w in [
-        "should i", "decide", "decision", "risk", "size", "position", "enter", "exit",
-        "hedge", "margin", "leverage", "what do you think", "help me"
+    # 4) Portfolio context only when decision-related or user asked
+    decision_mode = any(w in ql for w in [
+        "should i", "decide", "my portfolio", "my position", "size", "risk",
+        "enter", "exit", "hedge", "margin", "cut", "add to"
     ])
-
-    lines = []
-    lines.append(f"**Research answer for:** {q}\n")
-    if hist_bits:
-        lines.append("**Context from our recent chat:** " + " | ".join(hist_bits[-3:]))
-    if mem_bits:
-        lines.append("**Remembered interests:** " + ", ".join(sorted(set(mem_bits))[:8]))
-    lines.append(portfolio_context_blurb(state))
-    lines.append("")
-
-    if sources:
-        lines.append("### Findings from the web")
-        for i, s in enumerate(sources, 1):
-            title = s.get("title") or f"Source {i}"
-            snip = (s.get("snippet") or "")[:420]
-            url = s.get("url") or ""
-            lines.append(f"**{i}. {title}**")
-            if snip:
-                lines.append(snip)
-            if url and url != "yfinance":
-                lines.append(f"Link: {url}")
+    if use_portfolio and decision_mode:
+        blurb = portfolio_context_blurb(state)
+        if blurb:
+            lines.append("### Your portfolio context")
+            lines.append(blurb)
             lines.append("")
-    else:
-        lines.append("_Web search returned limited results. Try a more specific finance query (e.g. 'Fed funds rate', 'CFD financing costs', 'Sharpe ratio interpretation')._")
-        lines.append("")
+            lines.append("### Decision checklist")
+            lines.append("1. **Survival** — free cash / margin if the move gaps against you")
+            lines.append("2. **Size** — risk a small % of equity to your invalidation")
+            lines.append("3. **Liquidity** — can you exit under stress?")
+            lines.append("4. **Thesis + invalidation** — written before you click")
+            lines.append("5. **Process** — rule-based, not FOMO/revenge")
+            lines.append("")
 
-    if quote_blurb:
-        lines.append(quote_blurb)
-
-    if decision_mode:
-        lines.append("\n### Decision-making checklist (process over prediction)")
-        lines.append("1. **Survival** — cash, margin, max loss if gap/move goes against you")
-        lines.append("2. **Size** — risk only a small % of equity; scale for current volatility")
-        lines.append("3. **Liquidity** — can you exit under stress without destroying the book?")
-        lines.append("4. **Thesis + invalidation** — what must be true, and when are you wrong?")
-        lines.append("5. **Process** — does this obey your pre-committed rules, or is it FOMO/revenge?")
-        lines.append("\n_Educational only — not investment advice._")
-
-    # Mention prior conversation if user references it
-    if any(w in q.lower() for w in ["earlier", "before", "last time", "we discussed", "you said", "remember"]):
-        lines.append("\n### From prior conversation")
-        prior = [m for m in history if m["role"] in ("user", "assistant")][-8:]
+    # 5) Prior chat only if user references it
+    if any(w in ql for w in ["earlier", "before", "last time", "we discussed", "you said", "remember"]):
+        lines.append("### From earlier in this tutor chat")
+        prior = [m for m in history if m["role"] in ("user", "assistant")][-6:]
         if prior:
             for m in prior:
-                prefix = "You" if m["role"] == "user" else "Tutor"
-                lines.append(f"- **{prefix}:** {m['content'][:220]}")
+                who = "You" if m["role"] == "user" else "Tutor"
+                snippet = m["content"].replace("\n", " ")[:200]
+                lines.append(f"- **{who}:** {snippet}")
         else:
-            lines.append("No prior tutor messages stored yet.")
+            lines.append("No earlier tutor messages stored yet.")
+        lines.append("")
 
-    answer = "\n".join(lines)
+    lines.append("_Educational only — not investment advice._")
+    answer = "\n".join(lines).strip()
     for k, v in extract_memory_facts(q, answer):
         save_tutor_memory_fact(k, v)
     return answer, sources
@@ -1007,7 +1029,7 @@ def execute_order(state, symbol, side, qty, price, pos_type="SPOT", leverage=1.0
 # SIDEBAR
 # ============================================================
 st.sidebar.markdown("## 🏦 HF Terminal Pro")
-st.sidebar.caption("Purple · Black · Blue")
+st.sidebar.caption("Professional terminal · slate + green")
 
 current_equity = portfolio_value(state)
 pnl = current_equity - STARTING_CAPITAL
@@ -1161,17 +1183,17 @@ with tabs[0]:
         fig = go.Figure()
         fig.add_trace(go.Scatter(
             x=eq_df["date"], y=eq_df["equity"], mode="lines", name="Equity",
-            line=dict(color="#8b5cf6", width=2.8),
-            fill="tozeroy", fillcolor="rgba(139, 92, 246, 0.15)"
+            line=dict(color="#3ddc97", width=2.6),
+            fill="tozeroy", fillcolor="rgba(61, 220, 151, 0.12)"
         ))
-        fig.add_hline(y=STARTING_CAPITAL, line_dash="dot", line_color="#60a5fa",
+        fig.add_hline(y=STARTING_CAPITAL, line_dash="dot", line_color="#8b9cab",
                       annotation_text="Starting Capital", annotation_position="bottom right")
         fig.update_layout(
-            title="Fund Equity Curve", height=420,
+            title="Fund Equity Curve", height=400,
             template="plotly_dark",
-            paper_bgcolor="rgba(15,12,24,0.9)",
-            plot_bgcolor="rgba(15,12,24,0.6)",
-            font=dict(color="#e8e6f0"),
+            paper_bgcolor="#0b0f14",
+            plot_bgcolor="#0e1319",
+            font=dict(color="#e6edf3"),
             margin=dict(l=20, r=20, t=50, b=20),
             hovermode="x unified"
         )
@@ -1189,13 +1211,13 @@ with tabs[0]:
             fig_pie = px.pie(
                 alloc_df, values="Value", names="Symbol", title="Current Allocation",
                 hole=0.42,
-                color_discrete_sequence=["#8b5cf6", "#6366f1", "#3b82f6", "#a78bfa", "#818cf8", "#60a5fa", "#c4b5fd"]
+                color_discrete_sequence=["#3ddc97", "#14b8a6", "#2dd4bf", "#5eead4", "#99f6e4", "#6ee7b7", "#34d399"]
             )
             fig_pie.update_layout(
                 template="plotly_dark",
-                paper_bgcolor="rgba(15,12,24,0.9)",
-                font=dict(color="#e8e6f0"),
-                height=380, margin=dict(t=40, b=20, l=20, r=20)
+                paper_bgcolor="#0b0f14",
+                font=dict(color="#e6edf3"),
+                height=360, margin=dict(t=40, b=20, l=20, r=20)
             )
             st.plotly_chart(fig_pie, use_container_width=True)
 
@@ -2861,7 +2883,7 @@ with tabs[7]:
         save_tutor_message("user", user_q.strip(), [])
         hist = load_tutor_messages()
         with st.spinner("Researching the web and composing an answer…"):
-            answer, sources = tutor_build_answer(user_q.strip(), hist, state if include_portfolio else default_state())
+            answer, sources = tutor_build_answer(user_q.strip(), hist, state, use_portfolio=include_portfolio)
         save_tutor_message("assistant", answer, sources)
         st.session_state.tutor_messages = load_tutor_messages()
         st.rerun()
